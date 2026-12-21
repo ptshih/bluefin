@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+*.tmp
+.agents/tmp/
+data/.homes-stage/
+data/cache/
+__pycache__/
+.env*
+
+# Home data stays out of the repository: the code is shared, the data is not.
+# The server needs it locally and in the container (see docs/data.md to build it).
+data/layers/
+data/bluefin.db
+data/bluefin.db-journal
+data/bluefin.db-wal
+data/bluefin.db-shm
+data/gap-report*.json

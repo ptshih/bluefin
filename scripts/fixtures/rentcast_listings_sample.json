@@ -1,0 +1,165 @@
+{
+  "sale": [
+    {
+      "id": "650-Waverley-St,-Palo-Alto,-CA-94301",
+      "formattedAddress": "650 Waverley St, Palo Alto, CA 94301",
+      "addressLine1": "650 Waverley St",
+      "addressLine2": null,
+      "city": "Palo Alto",
+      "state": "CA",
+      "stateFips": "06",
+      "zipCode": "94301",
+      "county": "Santa Clara",
+      "countyFips": "085",
+      "latitude": 37.4451,
+      "longitude": -122.1592,
+      "propertyType": "Single Family",
+      "bedrooms": 4,
+      "bathrooms": 2.5,
+      "squareFootage": 2380,
+      "lotSize": 7500,
+      "yearBuilt": 1930,
+      "status": "Active",
+      "price": 4195000,
+      "listingType": "Standard",
+      "listedDate": "2026-11-15T00:00:00.000Z",
+      "removedDate": null,
+      "createdDate": "2026-11-15T00:00:00.000Z",
+      "lastSeenDate": "2026-12-19T12:00:00.000Z",
+      "daysOnMarket": 35,
+      "mlsName": "MLSListings",
+      "mlsNumber": "ML81990123",
+      "description": "Sunlit Colonial Revival with hardwood floors, detached two-car garage, and mature garden.",
+      "listingAgent": {
+        "name": "Derek Vance",
+        "phone": "6505550148",
+        "email": "derek.vance@redwoodcoastrealty.example.com",
+        "website": "https://derek.redwoodcoastrealty.example.com"
+      },
+      "listingOffice": {
+        "name": "Redwood Coast Realty",
+        "phone": "6505550100",
+        "email": "office@redwoodcoastrealty.example.com",
+        "website": "https://redwoodcoastrealty.example.com"
+      },
+      "builder": {
+        "name": "Summit Ridge Builders",
+        "development": "Heritage Oaks",
+        "phone": "6505550177",
+        "website": "https://summitridge.example.com"
+      },
+      "history": {
+        "2026-11-15": {
+          "event": "Sale Listing",
+          "price": 4295000,
+          "listingType": "Standard",
+          "listedDate": "2026-11-15T00:00:00.000Z",
+          "removedDate": null,
+          "daysOnMarket": 35
+        },
+        "2026-12-05": {
+          "event": "Sale Listing",
+          "price": 4195000,
+          "listingType": "Standard",
+          "listedDate": "2026-11-15T00:00:00.000Z",
+          "removedDate": null,
+          "daysOnMarket": 35
+        }
+      }
+    },
+    {
+      "id": "1240-Cowper-St,-Palo-Alto,-CA-94301",
+      "formattedAddress": "1240 Cowper St, Palo Alto, CA 94301",
+      "addressLine1": "1240 Cowper St",
+      "addressLine2": null,
+      "city": "Palo Alto",
+      "state": "CA",
+      "stateFips": "06",
+      "zipCode": "94301",
+      "county": "Santa Clara",
+      "countyFips": "085",
+      "latitude": 37.4398,
+      "longitude": -122.1531,
+      "propertyType": "Single Family",
+      "status": "Inactive",
+      "price": 2950000,
+      "listingType": "Standard",
+      "listedDate": "2025-03-10T00:00:00.000Z",
+      "removedDate": "2025-05-02T00:00:00.000Z",
+      "lastSeenDate": "2025-05-01T00:00:00.000Z",
+      "daysOnMarket": 53,
+      "listingAgent": {
+        "name": "Clara Benton",
+        "phone": "650-555-0188",
+        "email": "clara@peninsulahomes.example.com"
+      },
+      "history": {
+        "2025-03-10": {
+          "event": "Sale Listing",
+          "price": 2950000,
+          "listingType": "Standard",
+          "listedDate": "2025-03-10T00:00:00.000Z",
+          "removedDate": "2025-05-02T00:00:00.000Z",
+          "daysOnMarket": 53
+        }
+      }
+    },
+    {
+      "id": "500-Bay-Rd,-East-Palo-Alto,-CA-94303",
+      "formattedAddress": "500 Bay Rd, East Palo Alto, CA 94303",
+      "addressLine1": "500 Bay Rd",
+      "addressLine2": null,
+      "city": "East Palo Alto",
+      "state": "CA",
+      "stateFips": "06",
+      "zipCode": "94303",
+      "county": "San Mateo",
+      "countyFips": "081",
+      "status": "Active",
+      "price": 1250000,
+      "listingType": "Standard",
+      "listedDate": "2026-12-01T00:00:00.000Z",
+      "lastSeenDate": "2026-12-19T00:00:00.000Z",
+      "daysOnMarket": 18
+    }
+  ],
+  "rental": [
+    {
+      "id": "410-Bryant-Av,-Unit-2B,-Palo-Alto,-CA-94301",
+      "formattedAddress": "410 Bryant Av, Unit 2B, Palo Alto, CA 94301",
+      "addressLine1": "410 Bryant Av",
+      "addressLine2": "Unit 2B",
+      "city": "Palo Alto",
+      "state": "CA",
+      "stateFips": "06",
+      "zipCode": "94301",
+      "county": "Santa Clara",
+      "countyFips": "085",
+      "propertyType": "Condo",
+      "status": "Active",
+      "price": 4650,
+      "listingType": "Standard",
+      "listedDate": "2026-12-01T00:00:00.000Z",
+      "removedDate": null,
+      "lastSeenDate": "2026-12-19T08:00:00.000Z",
+      "daysOnMarket": 19,
+      "description": "Bright second-floor condo near downtown. Please see Sarah Henderson for private tour.",
+      "listingAgent": {
+        "name": "Sarah Henderson",
+        "phone": "6505550164",
+        "email": "sarah.henderson@bayrentals.example.com",
+        "website": "https://bayrentals.example.com"
+      },
+      "history": {
+        "2026-12-01": {
+          "event": "Rental Listing",
+          "price": 4650,
+          "listingType": "Standard",
+          "listedDate": "2026-12-01T00:00:00.000Z",
+          "removedDate": null,
+          "daysOnMarket": 19
+        }
+      }
+    }
+  ]
+}

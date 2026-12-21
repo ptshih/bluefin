@@ -1,0 +1,49 @@
+{
+  "tool": "crawl4ai.zillow.property.detail",
+  "rows": [
+    {
+      "zpid": "10000004",
+      "url": "https://www.zillow.com/homedetails/404-Pine-Dr-Palo-Alto-CA-94301/10000004_zpid/",
+      "status": "for_sale",
+      "home_type": "single_family",
+      "address": {
+        "street": "404 Pine Dr",
+        "city": "Palo Alto",
+        "state": "CA",
+        "zip": "94301"
+      },
+      "latitude": 37.445,
+      "longitude": -122.148,
+      "bedrooms": 3.0,
+      "bathrooms": 2.0,
+      "living_area_sqft": 1820.0,
+      "lot_size_sqft": 8000.0,
+      "year_built": 1940,
+      "zestimate": 3420000.0,
+      "price": 3495000.0,
+      "currency": "USD",
+      "description": "Charming cottage on a tree-lined block with generous backyard studio space, hardwood floors throughout, updated copper plumbing, and bright bay windows overlooking mature citrus trees. Call Jordan Vance at (650) 555-0199 or visit https://example-realty.com for a private showing.",
+      "facts": [
+        {"name": "Type", "value": "Single Family Residence"},
+        {"name": "Year Built", "value": "1940"},
+        {"name": "Heating", "value": "Forced Air"},
+        {"name": "Cooling", "value": "Central"},
+        {"name": "Parking", "value": "1 Attached Garage space"},
+        {"name": "HOA", "value": "$1,200 quarterly"}
+      ],
+      "price_history": [
+        {"date": "2026-12-01", "event": "Listed for sale", "price": 3495000.0},
+        {"date": "2026-11-10", "event": "Listed for sale", "price": 3595000.0},
+        {"date": "2012-04-20", "event": "Sold", "price": 1725000.0}
+      ],
+      "listing": {
+        "broker": "Bayfront Brokerage Group",
+        "mls_id": "ML81900004",
+        "mls_name": "MLSListings"
+      },
+      "photos": [
+        "https://maps.googleapis.com/maps/api/streetview?size=600x400&key=AIzaSyFixtureOnlyFakeKey000000000004"
+      ]
+    }
+  ]
+}

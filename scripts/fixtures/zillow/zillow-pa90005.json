@@ -1,0 +1,46 @@
+{
+  "tool": "crawl4ai.zillow.property.detail",
+  "rows": [
+    {
+      "zpid": "10000005",
+      "url": "https://www.zillow.com/homedetails/505-Birch-St-Palo-Alto-CA-94303/10000005_zpid/",
+      "status": "for_rent",
+      "home_type": "single_family",
+      "address": {
+        "street": "505 Birch St",
+        "city": "Palo Alto",
+        "state": "CA",
+        "zip": "94303"
+      },
+      "latitude": 37.434,
+      "longitude": -122.118,
+      "bedrooms": 3.0,
+      "bathrooms": 2.5,
+      "living_area_sqft": 1650.0,
+      "lot_size_sqft": 6000.0,
+      "year_built": 1985,
+      "zestimate": 2650000.0,
+      "price": 6200.0,
+      "currency": "USD",
+      "description": "505 Birch St, Palo Alto, CA 94303 is a single family home that contains 1,650 sq ft and was built in 1985. It contains 3 bedrooms and 2.5 bathrooms. This home last sold for $1,950,000 in June 2016. The Zestimate for this house is $2,650,000.",
+      "facts": [
+        {"name": "Type", "value": "Single Family Residence"},
+        {"name": "Year Built", "value": "1985"},
+        {"name": "Heating", "value": "Gas"},
+        {"name": "Cooling", "value": "None"},
+        {"name": "Parking", "value": "2 Parking spaces"},
+        {"name": "HOA", "value": "Has HOA fee"}
+      ],
+      "price_history": [
+        {"date": "2026-11-28", "event": "Listed for rent", "price": 6200.0},
+        {"date": "2016-06-14", "event": "Sold", "price": 1950000.0}
+      ],
+      "listing": {
+        "broker": "Fictional Property Management",
+        "mls_id": "ML81900005",
+        "mls_name": "MLSListings"
+      },
+      "photos": []
+    }
+  ]
+}

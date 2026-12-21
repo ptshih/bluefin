@@ -1,0 +1,68 @@
+{
+  "tool": "crawl4ai.zillow.property.detail",
+  "rows": [
+    {
+      "zpid": "10000007",
+      "url": "https://www.zillow.com/homedetails/707-Spruce-Ln-Palo-Alto-CA-94304/10000007_zpid/",
+      "status": "recently_sold",
+      "home_type": "townhouse",
+      "address": {
+        "street": "707 Spruce Ln",
+        "city": "Palo Alto",
+        "state": "CA",
+        "zip": "94304"
+      },
+      "latitude": 37.392,
+      "longitude": -122.165,
+      "bedrooms": 2.0,
+      "bathrooms": 2.0,
+      "living_area_sqft": 1380.0,
+      "lot_size_sqft": 9000.0,
+      "year_built": 2010,
+      "zestimate": 1890000.0,
+      "price": 1850000.0,
+      "currency": "USD",
+      "description": "Bright contemporary townhome tucked beside foothill walking trails with dual-pane architectural windows, radiant heated tile flooring, solar-ready roof framing, an expansive south-facing balcony, and a tranquil courtyard garden.",
+      "facts": [
+        {"name": "Type", "value": "Townhouse"},
+        {"name": "Year Built", "value": "2010"},
+        {"name": "Heating", "value": "Radiant Floor"},
+        {"name": "Parking", "value": "2 Garage spaces"},
+        {"name": "HOA", "value": "$4,800 annually"}
+      ],
+      "price_history": [
+        {"date": "2026-01-15", "event": "Sold", "price": 0.0},
+        {"date": "2025-10-01", "event": "Sold", "price": 1850000.0},
+        {"date": "2025-09-10", "event": "Pending sale", "price": 1850000.0},
+        {"date": "2025-08-20", "event": "Price change", "price": 1850000.0},
+        {"date": "2025-08-01", "event": "Listed for sale", "price": 1899000.0},
+        {"date": "2024-06-01", "event": "Listing removed", "price": 4500.0},
+        {"date": "2024-05-01", "event": "Listed for rent", "price": 4500.0},
+        {"date": "2023-06-01", "event": "Listing removed", "price": 4400.0},
+        {"date": "2023-05-01", "event": "Listed for rent", "price": 4400.0},
+        {"date": "2022-06-01", "event": "Listing removed", "price": 4300.0},
+        {"date": "2022-05-01", "event": "Listed for rent", "price": 4300.0},
+        {"date": "2021-06-01", "event": "Listing removed", "price": 4200.0},
+        {"date": "2021-05-01", "event": "Listed for rent", "price": 4200.0},
+        {"date": "2020-06-01", "event": "Listing removed", "price": 4100.0},
+        {"date": "2020-05-01", "event": "Listed for rent", "price": 4100.0},
+        {"date": "2019-06-01", "event": "Listing removed", "price": 4000.0},
+        {"date": "2019-05-01", "event": "Listed for rent", "price": 4000.0},
+        {"date": "2018-06-01", "event": "Listing removed", "price": 3900.0},
+        {"date": "2018-05-01", "event": "Listed for rent", "price": 3900.0},
+        {"date": "2017-06-01", "event": "Listing removed", "price": 3800.0},
+        {"date": "2017-05-01", "event": "Listed for rent", "price": 3800.0},
+        {"date": "2016-06-01", "event": "Listing removed", "price": 3700.0},
+        {"date": "2016-05-01", "event": "Listed for rent", "price": 3700.0},
+        {"date": "2015-03-10", "event": "Sold", "price": 1220000.0},
+        {"date": "2015-02-01", "event": "Listed for sale", "price": 1200000.0}
+      ],
+      "listing": {
+        "broker": "Foothill Homes Realty",
+        "mls_id": "ML81900007",
+        "mls_name": "MLSListings"
+      },
+      "photos": []
+    }
+  ]
+}

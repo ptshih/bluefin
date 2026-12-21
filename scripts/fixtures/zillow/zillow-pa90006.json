@@ -1,0 +1,34 @@
+{
+  "tool": "crawl4ai.zillow.property.detail",
+  "rows": [
+    {
+      "zpid": "10000006",
+      "url": "https://www.zillow.com/homedetails/606-Elm-Way-East-Palo-Alto-CA-94303/10000006_zpid/",
+      "status": "other",
+      "home_type": "single_family",
+      "address": {
+        "street": "606 Elm Way",
+        "city": "East Palo Alto",
+        "state": "CA",
+        "zip": "94303"
+      },
+      "latitude": 37.468,
+      "longitude": -122.141,
+      "bedrooms": 5.0,
+      "bathrooms": 4.0,
+      "living_area_sqft": 3100.0,
+      "lot_size_sqft": 9500.0,
+      "year_built": 1962,
+      "zestimate": 1500000.0,
+      "price": null,
+      "currency": "USD",
+      "description": "Wrong city reply that should never appear in the layer output under any circumstance, even though its text is longer than two hundred characters and contains no personal information whatsoever in the listing remarks.",
+      "facts": [
+        {"name": "Parking", "value": "2 Garage spaces"}
+      ],
+      "price_history": [],
+      "listing": {"broker": "Wrong City Broker", "mls_id": "ML0", "mls_name": "MLS"},
+      "photos": []
+    }
+  ]
+}

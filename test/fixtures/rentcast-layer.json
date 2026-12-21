@@ -1,0 +1,309 @@
+{
+  "meta": {
+    "layer": "rentcast",
+    "builtAt": "2026-12-20T00:00:00Z",
+    "sources": {
+      "rentcastProperties": {
+        "name": "RentCast Property Records",
+        "url": "https://developers.rentcast.io/reference/property-records",
+        "asOf": "2026-12-20",
+        "license": "RentCast API Terms"
+      },
+      "rentcastListings": {
+        "name": "RentCast Property Listings",
+        "url": "https://developers.rentcast.io/reference/property-listings",
+        "asOf": "2026-12-20",
+        "license": "RentCast API Terms"
+      }
+    },
+    "fieldSources": {
+      "beds": "rentcastProperties",
+      "baths": "rentcastProperties",
+      "sqft": "rentcastProperties",
+      "lotSqft": "rentcastProperties",
+      "yearBuilt": "rentcastProperties",
+      "propertyType": "rentcastProperties",
+      "floors": "rentcastProperties",
+      "garage": "rentcastProperties",
+      "garageSpaces": "rentcastProperties",
+      "garageType": "rentcastProperties",
+      "pool": "rentcastProperties",
+      "fireplace": "rentcastProperties",
+      "cooling": "rentcastProperties",
+      "coolingType": "rentcastProperties",
+      "heating": "rentcastProperties",
+      "heatingType": "rentcastProperties",
+      "architectureType": "rentcastProperties",
+      "exteriorType": "rentcastProperties",
+      "roofType": "rentcastProperties",
+      "roomCount": "rentcastProperties",
+      "unitCount": "rentcastProperties",
+      "hoaFee": "rentcastProperties",
+      "lastSaleDate": "rentcastProperties",
+      "lastSalePrice": "rentcastProperties",
+      "sales": "rentcastProperties",
+      "taxAssessments": "rentcastProperties",
+      "propertyTaxes": "rentcastProperties",
+      "listing": "rentcastListings",
+      "listings": "rentcastListings"
+    },
+    "counts": {
+      "homesInPublic": 7,
+      "homesWithFacts": 5,
+      "homesWithPropertyRecord": 5,
+      "homesWithListing": 3,
+      "homesWithActiveListing": 2
+    }
+  },
+  "facts": {
+    "pa47218": {
+      "beds": 3,
+      "baths": 2,
+      "sqft": 1690,
+      "lotSqft": 6240,
+      "yearBuilt": 1951,
+      "propertyType": "Single Family",
+      "floors": 1,
+      "garage": true,
+      "garageSpaces": 2,
+      "garageType": "Attached",
+      "pool": false,
+      "fireplace": true,
+      "cooling": true,
+      "coolingType": "Central",
+      "heating": true,
+      "heatingType": "Forced Air",
+      "architectureType": "Ranch",
+      "exteriorType": "Stucco",
+      "roofType": "Composition Shingle",
+      "roomCount": 6,
+      "unitCount": 1,
+      "hoaFee": 0,
+      "lastSaleDate": "2018-04-10",
+      "lastSalePrice": 2300000,
+      "sales": [
+        { "date": "2018-04-10", "price": 2300000 }
+      ],
+      "taxAssessments": [
+        { "year": 2025, "total": 2950000, "land": 2150000, "improvements": 800000 },
+        { "year": 2024, "total": 2892000, "land": 2108000, "improvements": 784000 },
+        { "year": 2023, "total": 2835000, "land": 2066000, "improvements": 769000 },
+        { "year": 2022, "total": 2779000, "land": 2025000, "improvements": 754000 },
+        { "year": 2021, "total": 2724000, "land": 1985000, "improvements": 739000 },
+        { "year": 2020, "total": 2670000, "land": 1946000, "improvements": 724000 },
+        { "year": 2019, "total": 2617000, "land": 1907000, "improvements": 710000 },
+        { "year": 2018, "total": 2300000, "land": 1680000, "improvements": 620000 },
+        { "year": 2017, "total": 1850000, "land": 1350000, "improvements": 500000 },
+        { "year": 2016, "total": 1814000, "land": 1324000, "improvements": 490000 },
+        { "year": 2015, "total": 1778000, "land": 1298000, "improvements": 480000 },
+        { "year": 2014, "total": 1743000, "land": 1272000, "improvements": 471000 }
+      ],
+      "propertyTaxes": [
+        { "year": 2025, "total": 34800 },
+        { "year": 2024, "total": 34120 },
+        { "year": 2023, "total": 33450 },
+        { "year": 2022, "total": 32790 },
+        { "year": 2021, "total": 32140 },
+        { "year": 2020, "total": 31500 },
+        { "year": 2019, "total": 30880 },
+        { "year": 2018, "total": 27140 },
+        { "year": 2017, "total": 21830 },
+        { "year": 2016, "total": 21400 },
+        { "year": 2015, "total": 20980 },
+        { "year": 2014, "total": 20570 }
+      ],
+      "listings": [
+        {
+          "kind": "sale",
+          "status": "Inactive",
+          "price": 2350000,
+          "listedDate": "2018-02-10",
+          "removedDate": "2018-04-10",
+          "daysOnMarket": 59,
+          "listingType": "Standard",
+          "priceHistory": [
+            { "date": "2018-02-10", "price": 2350000, "listedDate": "2018-02-10", "removedDate": "2018-04-10", "daysOnMarket": 59, "listingType": "Standard" }
+          ]
+        }
+      ]
+    },
+    "pa115": {
+      "beds": 4,
+      "baths": 3,
+      "sqft": 2500,
+      "lotSqft": 6000,
+      "yearBuilt": 1908,
+      "propertyType": "Single Family",
+      "floors": 2,
+      "garage": true,
+      "garageSpaces": 2,
+      "garageType": "Detached",
+      "pool": true,
+      "fireplace": true,
+      "cooling": true,
+      "coolingType": "Central",
+      "heating": true,
+      "heatingType": "Forced Air",
+      "architectureType": "Colonial Revival",
+      "exteriorType": "Wood Siding",
+      "roofType": "Composition Shingle",
+      "roomCount": 9,
+      "unitCount": 1,
+      "lastSaleDate": "2024-09-01",
+      "lastSalePrice": 4500000,
+      "sales": [
+        { "date": "2024-09-01", "price": 4500000 },
+        { "date": "2012-03-18", "price": 2650000 }
+      ],
+      "taxAssessments": [
+        { "year": 2025, "total": 3850000, "land": 2900000, "improvements": 950000 },
+        { "year": 2024, "total": 3780000, "land": 2850000, "improvements": 930000 }
+      ],
+      "propertyTaxes": [
+        { "year": 2025, "total": 45200 },
+        { "year": 2024, "total": 44400 }
+      ],
+      "listing": {
+        "kind": "sale",
+        "status": "Active",
+        "price": 4895000,
+        "listedDate": "2026-11-10",
+        "removedDate": null,
+        "daysOnMarket": 40,
+        "listingType": "Standard",
+        "priceHistory": [
+          { "date": "2026-11-10", "price": 4895000, "listedDate": "2026-11-10", "removedDate": null, "daysOnMarket": 40, "listingType": "Standard" }
+        ]
+      },
+      "listings": [
+        {
+          "kind": "sale",
+          "status": "Active",
+          "price": 4895000,
+          "listedDate": "2026-11-10",
+          "removedDate": null,
+          "daysOnMarket": 40,
+          "listingType": "Standard",
+          "priceHistory": [
+            { "date": "2026-11-10", "price": 4895000, "listedDate": "2026-11-10", "removedDate": null, "daysOnMarket": 40, "listingType": "Standard" }
+          ]
+        },
+        {
+          "kind": "sale",
+          "status": "Inactive",
+          "price": 4595000,
+          "listedDate": "2024-07-01",
+          "removedDate": "2024-09-01",
+          "daysOnMarket": 62,
+          "listingType": "Standard",
+          "priceHistory": []
+        }
+      ]
+    },
+    "pa116": {
+      "beds": 2,
+      "baths": 1,
+      "sqft": 920,
+      "lotSqft": 7500,
+      "yearBuilt": 1962,
+      "propertyType": "Condo",
+      "floors": 1,
+      "garage": true,
+      "garageSpaces": 1,
+      "garageType": "Carport",
+      "pool": false,
+      "fireplace": false,
+      "cooling": false,
+      "heating": true,
+      "heatingType": "Wall",
+      "roomCount": 4,
+      "unitCount": 1,
+      "hoaFee": 550,
+      "lastSaleDate": "2022-01-15",
+      "lastSalePrice": 1180000,
+      "sales": [
+        { "date": "2022-01-15", "price": 1180000 }
+      ],
+      "taxAssessments": [
+        { "year": 2025, "total": 1210000, "land": 850000, "improvements": 360000 }
+      ],
+      "propertyTaxes": [
+        { "year": 2025, "total": 14500 }
+      ],
+      "listing": {
+        "kind": "rent",
+        "status": "Active",
+        "price": 3950,
+        "listedDate": "2026-12-01",
+        "removedDate": null,
+        "daysOnMarket": 19,
+        "listingType": "Standard",
+        "priceHistory": []
+      },
+      "listings": [
+        {
+          "kind": "rent",
+          "status": "Active",
+          "price": 3950,
+          "listedDate": "2026-12-01",
+          "removedDate": null,
+          "daysOnMarket": 19,
+          "listingType": "Standard",
+          "priceHistory": []
+        }
+      ]
+    },
+    "pa117": {
+      "lotSqft": 7500,
+      "yearBuilt": 1962,
+      "propertyType": "Multi-Family",
+      "unitCount": 4,
+      "lastSaleDate": "2019-07-22",
+      "lastSalePrice": 3100000,
+      "sales": [
+        { "date": "2019-07-22", "price": 3100000 }
+      ],
+      "taxAssessments": [
+        { "year": 2025, "total": 3300000, "land": 2200000, "improvements": 1100000 }
+      ],
+      "propertyTaxes": [
+        { "year": 2025, "total": 39100 }
+      ]
+    },
+    "pa9001": {
+      "beds": 5,
+      "baths": 4,
+      "sqft": 3650,
+      "lotSqft": 12000,
+      "yearBuilt": 1928,
+      "propertyType": "Townhouse",
+      "floors": 3,
+      "garage": true,
+      "garageSpaces": 3,
+      "garageType": "Attached",
+      "pool": true,
+      "fireplace": true,
+      "cooling": true,
+      "coolingType": "Central",
+      "heating": true,
+      "heatingType": "Radiant",
+      "architectureType": "Mediterranean",
+      "exteriorType": "Stucco",
+      "roofType": "Tile",
+      "roomCount": 11,
+      "unitCount": 1,
+      "hoaFee": 350,
+      "lastSaleDate": "2025-02-20",
+      "lastSalePrice": 6800000,
+      "sales": [
+        { "date": "2025-02-20", "price": 6800000 }
+      ],
+      "taxAssessments": [
+        { "year": 2025, "total": 6900000, "land": 5100000, "improvements": 1800000 }
+      ],
+      "propertyTaxes": [
+        { "year": 2025, "total": 81200 }
+      ]
+    }
+  }
+}

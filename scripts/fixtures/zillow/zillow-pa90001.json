@@ -1,0 +1,49 @@
+{
+  "tool": "crawl4ai.zillow.property.detail",
+  "rows": [
+    {
+      "zpid": "10000001",
+      "url": "https://www.zillow.com/homedetails/101-Maple-Ave-Palo-Alto-CA-94301/10000001_zpid/",
+      "status": "other",
+      "home_type": "single_family",
+      "address": {
+        "street": "101 Maple Ave",
+        "city": "Palo Alto",
+        "state": "CA",
+        "zip": "94301"
+      },
+      "latitude": 37.4419,
+      "longitude": -122.143,
+      "bedrooms": 4.0,
+      "bathrooms": 3.5,
+      "living_area_sqft": 2450.0,
+      "lot_size_sqft": 6800.0,
+      "year_built": 1957,
+      "zestimate": 3850000.0,
+      "price": 3850000.0,
+      "currency": "USD",
+      "description": "Sunlit midcentury residence featuring vaulted cedar ceilings, wide oak plank flooring, and seamless indoor-outdoor flow to a private rear garden. The remodeled chef kitchen includes quartz counters, skylight illumination, and custom walnut cabinetry opening onto a generous patio.",
+      "facts": [
+        {"name": "Type", "value": "Single Family Residence"},
+        {"name": "Year Built", "value": "1957"},
+        {"name": "Heating", "value": "Central Forced Air Gas"},
+        {"name": "Cooling", "value": "Central Air"},
+        {"name": "Parking", "value": "2 Attached Garage spaces"},
+        {"name": "HOA", "value": "$375 monthly"}
+      ],
+      "price_history": [
+        {"date": "2021-06-15", "event": "Sold", "price": 3200000.0},
+        {"date": "2021-05-01", "event": "Listed for sale", "price": 3150000.0},
+        {"date": "2008-09-10", "event": "Sold", "price": 1450000.0}
+      ],
+      "listing": {
+        "broker": "Redwood Realty Partners",
+        "mls_id": "ML81900001",
+        "mls_name": "MLSListings"
+      },
+      "photos": [
+        "https://maps.googleapis.com/maps/api/streetview?location=37.4419,-122.143&key=AIzaSyFixtureOnlyFakeKey000000000001"
+      ]
+    }
+  ]
+}

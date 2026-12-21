@@ -1,0 +1,17 @@
+node_modules/
+.agents/
+test/
+scripts/
+docs/
+README.md
+**/__pycache__/
+*.pyc
+*.tmp
+.DS_Store
+data/cache/
+data/.homes-stage/
+.env*
+.git/
+.gitignore
+data/gap-report*.json
+data/neighborhoods.json

@@ -1,0 +1,172 @@
+{
+  "meta": {
+    "layer": "zillow",
+    "builtAt": "2026-12-20T00:00:00Z",
+    "sources": {
+      "zillow": {
+        "name": "Zillow, via treg",
+        "asOf": "2026-12-20",
+        "license": null
+      }
+    },
+    "fieldSources": {
+      "beds": "zillow",
+      "baths": "zillow",
+      "sqft": "zillow",
+      "yearBuilt": "zillow",
+      "lotSqft": "zillow",
+      "garageSpaces": "zillow",
+      "cooling": "zillow",
+      "heating": "zillow",
+      "parking": "zillow",
+      "coolingType": "zillow",
+      "homeType": "zillow",
+      "hoaFee": "zillow",
+      "zestimate": "zillow",
+      "lastSaleDate": "zillow",
+      "lastSalePrice": "zillow",
+      "sales": "zillow",
+      "priceHistory": "zillow",
+      "listing": "zillow",
+      "zillowStatus": "zillow",
+      "description": "zillow",
+      "zillowUrl": "zillow"
+    },
+    "counts": {
+      "homes": 5
+    }
+  },
+  "facts": {
+    "pa47218": {
+      "beds": 3,
+      "baths": 2,
+      "sqft": 1680,
+      "yearBuilt": 1951,
+      "lotSqft": 6200,
+      "garageSpaces": 2,
+      "cooling": true,
+      "heating": "Forced air",
+      "parking": "2 Attached Garage spaces",
+      "coolingType": "Central",
+      "homeType": "SINGLE_FAMILY",
+      "zestimate": 2850000,
+      "lastSaleDate": "2018-04-10",
+      "lastSalePrice": 2300000,
+      "sales": [
+        { "date": "2018-04-10", "price": 2300000 }
+      ],
+      "priceHistory": [
+        { "date": "2018-04-10", "event": "Sold", "price": 2300000 },
+        { "date": "2018-02-15", "event": "Listed for sale", "price": 2250000 }
+      ],
+      "zillowStatus": "OFF_MARKET",
+      "description": "Bright mid-century ranch with hardwood floors, remodeled kitchen, sunny patio, and lush garden trees near neighborhood parks. Quiet interior layout with skylights and two-car garage, convenient for carpool access and daily errands.",
+      "zillowUrl": "https://www.zillow.com/homedetails/4313-Silva-Ave-Palo-Alto-CA-94306/10000001_zpid/"
+    },
+    "pa115": {
+      "beds": 4,
+      "baths": 3.5,
+      "sqft": 2750,
+      "yearBuilt": 1906,
+      "lotSqft": 5800,
+      "garageSpaces": 1,
+      "cooling": true,
+      "heating": "Forced air, Gas",
+      "parking": "1 Detached Garage space",
+      "coolingType": "Central Air",
+      "homeType": "SINGLE_FAMILY",
+      "zestimate": 4650000,
+      "lastSaleDate": "2024-09-01",
+      "lastSalePrice": 4500000,
+      "sales": [
+        { "date": "2024-09-01", "price": 4500000 },
+        { "date": "2015-06-20", "price": 3100000 }
+      ],
+      "priceHistory": [
+        { "date": "2026-11-10", "event": "Listed for sale", "price": 4895000 },
+        { "date": "2024-09-01", "event": "Sold", "price": 4500000 },
+        { "date": "2015-06-20", "event": "Sold", "price": 3100000 }
+      ],
+      "listing": {
+        "kind": "sale",
+        "price": 4895000,
+        "date": "2026-11-10"
+      },
+      "zillowStatus": "FOR_SALE",
+      "description": "Restored historic home with tall ceilings, classic porches, chef's kitchen, and a heated swimming pool surrounded by cedar decks. Walkable to downtown cafes and tree-lined blocks in University South with multiple fireplaces and an updated butler's pantry.",
+      "zillowUrl": "https://www.zillow.com/homedetails/650-Waverley-St-Palo-Alto-CA-94301/10000002_zpid/"
+    },
+    "pa116": {
+      "beds": 2,
+      "baths": 1,
+      "sqft": 920,
+      "yearBuilt": 1962,
+      "lotSqft": 7500,
+      "cooling": false,
+      "heating": "Wall",
+      "parking": "1 Carport space",
+      "coolingType": "None",
+      "homeType": "APARTMENT",
+      "hoaFee": 520,
+      "zestimate": 1250000,
+      "lastSaleDate": "2022-01-15",
+      "lastSalePrice": 1180000,
+      "sales": [
+        { "date": "2022-01-15", "price": 1180000 }
+      ],
+      "priceHistory": [
+        { "date": "2026-12-01", "event": "Listed for rent", "price": 3950 },
+        { "date": "2022-01-15", "event": "Sold", "price": 1180000 }
+      ],
+      "listing": {
+        "kind": "rent",
+        "price": 3950,
+        "date": "2026-12-01"
+      },
+      "zillowStatus": "FOR_RENT",
+      "zillowUrl": "https://www.zillow.com/homedetails/628-Waverley-St-APT-1-Palo-Alto-CA-94301/10000003_zpid/"
+    },
+    "pa9001": {
+      "beds": 5,
+      "baths": 4,
+      "sqft": 3650,
+      "yearBuilt": 1928,
+      "lotSqft": 12000,
+      "garageSpaces": 2,
+      "cooling": true,
+      "heating": "Radiant",
+      "parking": "2 Attached Garage spaces",
+      "coolingType": "Central",
+      "homeType": "SINGLE_FAMILY",
+      "zestimate": 6950000,
+      "lastSaleDate": "2025-02-20",
+      "lastSalePrice": 6800000,
+      "sales": [
+        { "date": "2025-02-20", "price": 6800000 }
+      ],
+      "priceHistory": [
+        { "date": "2025-02-20", "event": "Sold", "price": 6800000 }
+      ],
+      "zillowStatus": "OFF_MARKET",
+      "description": "Expansive Old Palo Alto residence featuring two sunlit balconies, oak floors, a lap pool, detached ADU studio, and mature citrus trees across a deep landscaped lot with a wide veranda and chef's kitchen.",
+      "zillowUrl": "https://www.zillow.com/homedetails/109-Coleridge-Ave-Palo-Alto-CA-94301/10000004_zpid/"
+    },
+    "pa9002": {
+      "beds": 4,
+      "baths": 2,
+      "sqft": 2100,
+      "yearBuilt": 1955,
+      "lotSqft": 7405,
+      "garageSpaces": 2,
+      "cooling": false,
+      "heating": "Radiant",
+      "parking": "2 Attached Garage spaces",
+      "coolingType": "None",
+      "homeType": "SINGLE_FAMILY",
+      "zestimate": 3450000,
+      "zillowStatus": "OFF_MARKET",
+      "description": "Original Greenmeadow Eichler with open-beam ceilings, central atrium, floor-to-ceiling glass walls, and a tranquil courtyard near poolside community amenities.",
+      "zillowUrl": "https://www.zillow.com/homedetails/3877-Nelson-Dr-Palo-Alto-CA-94306/10000005_zpid/"
+    }
+  }
+}
