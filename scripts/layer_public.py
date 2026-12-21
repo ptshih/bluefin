@@ -403,10 +403,6 @@ _ADU_NEGATED_RE = re.compile(
     re.IGNORECASE,
 )
 _ADDITION_OF_RE = re.compile(r"\baddition\s+of\b", re.IGNORECASE)
-_ADDITION_QUALIFIER_RE = re.compile(
-    r"(?:\d+\s?(?:sf|sq)\b|\b(?:story|floor|room|suite|bedroom|bath|bathroom|garage|living|family|unit)s?\b)",
-    re.IGNORECASE,
-)
 _ADDITION_PREFIX_RE = re.compile(
     r"(?:\d[\d,.]*\s*(?:sf|s\.?\s*f\.?|sq\.?\s*ft\.?|square\s+(?:feet|foot)|sq)\b\s*\)?\s*"
     r"|\b(?:single|one|1st|first|two|2nd|second|three|3rd|third)[\s-]+story\s+)$",

@@ -401,9 +401,6 @@ def filter_descriptions(
     return kept, stats
 
 
-_is_partial_sale = is_partial_sale
-
-
 def extract_home_facts(
     row: dict,
     *,

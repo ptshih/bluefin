@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/server';
 import { executeHomeDetails } from './details.mjs';
+import { detailsOutputSchema, searchOutputSchema } from './output.mjs';
 import { executeSlimSearch, LIST_RULE } from './slim.mjs';
 import { formatBooleanPresenceNote, formatYearRange } from './store.mjs';
 
@@ -146,6 +147,19 @@ const READ_ONLY_ANNOTATIONS = Object.freeze({
   openWorldHint: false,
 });
 
+function filterNamesOf(query) {
+  if (!query || typeof query !== 'object') return [];
+  return Object.keys(query).filter((k) => query[k] !== undefined).sort();
+}
+
+function safeLog(logFn, entry) {
+  try {
+    if (typeof logFn === 'function') logFn(JSON.stringify(entry));
+  } catch {
+    // Logging must never break a tool call.
+  }
+}
+
 export function createMcpServer({
   querySchema,
   detailsSchema,
@@ -154,6 +168,7 @@ export function createMcpServer({
   permitYears = null,
   layerCoverage = null,
   icons = null,
+  log = console.log,
 }) {
   const resolvedIcons = Array.isArray(icons) ? icons : loadServerIconsSync();
 
@@ -166,12 +181,48 @@ export function createMcpServer({
     title: 'Search Palo Alto homes',
     description: buildToolDescription(permitYears, layerCoverage),
     inputSchema: querySchema,
+    outputSchema: searchOutputSchema,
     annotations: READ_ONLY_ANNOTATIONS,
   }, async (query) => {
-    const result = await executeSlimSearch(runSearch, query);
-    if (!result.ok) return { isError: true, content: [{ type: 'text', text: result.error }] };
+    const started = performance.now();
+    const filters = filterNamesOf(query);
+    let result;
+    try {
+      result = await executeSlimSearch(runSearch, query);
+    } catch (err) {
+      safeLog(log, {
+        event: 'tool_call',
+        tool: TOOL_NAME,
+        outcome: 'error',
+        filters,
+        ms: Math.max(0, Math.round(performance.now() - started)),
+      });
+      throw err;
+    }
+    const ms = Math.max(0, Math.round(performance.now() - started));
+    if (!result.ok) {
+      safeLog(log, {
+        event: 'tool_call',
+        tool: TOOL_NAME,
+        outcome: 'error',
+        filters,
+        ms,
+      });
+      return { isError: true, content: [{ type: 'text', text: result.error }] };
+    }
+    const sc = result.structuredContent;
+    const outcome = sc?.refusal ? 'refusal' : (sc?.next?.stage ?? 'none');
+    safeLog(log, {
+      event: 'tool_call',
+      tool: TOOL_NAME,
+      outcome,
+      matched: sc?.counts?.matched ?? 0,
+      unknown: sc?.counts?.unknown ?? 0,
+      filters,
+      ms,
+    });
     return {
-      structuredContent: result.structuredContent,
+      structuredContent: sc,
       content: [{ type: 'text', text: result.text }],
     };
   });
@@ -180,8 +231,35 @@ export function createMcpServer({
     title: 'Palo Alto home details',
     description: buildDetailsToolDescription(permitYears, layerCoverage),
     inputSchema: detailsSchema,
+    outputSchema: detailsOutputSchema,
     annotations: READ_ONLY_ANNOTATIONS,
-  }, async (query) => executeHomeDetails({ runSearch, runDetails }, query));
+  }, async (query) => {
+    const started = performance.now();
+    const filters = filterNamesOf(query);
+    let res;
+    try {
+      res = await executeHomeDetails({ runSearch, runDetails }, query);
+    } catch (err) {
+      safeLog(log, {
+        event: 'tool_call',
+        tool: DETAILS_TOOL_NAME,
+        outcome: 'error',
+        filters,
+        ms: Math.max(0, Math.round(performance.now() - started)),
+      });
+      throw err;
+    }
+    const ms = Math.max(0, Math.round(performance.now() - started));
+    const outcome = res?.isError ? 'error' : (res?.structuredContent?.kind ?? 'error');
+    safeLog(log, {
+      event: 'tool_call',
+      tool: DETAILS_TOOL_NAME,
+      outcome,
+      filters,
+      ms,
+    });
+    return res;
+  });
 
   return server;
 }

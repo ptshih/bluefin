@@ -84,6 +84,7 @@ async function startHost(opts = {}) {
     detailsSchema,
     permitYears: store.meta.permitYears,
     port: 0,
+    log: () => {},
     ...opts,
   });
   await host.listen();
@@ -471,6 +472,7 @@ describe('mcp', () => {
       querySchema: createQuerySchema(nineStore),
       detailsSchema,
       port: 0,
+      log: () => {},
     });
     await nineHost.listen();
     const nineClient = new Client({ name: 'narrow-client', version: '0.0.0' });
@@ -537,6 +539,7 @@ describe('mcp', () => {
       querySchema: createQuerySchema(bigStore),
       detailsSchema,
       port: 0,
+      log: () => {},
     });
     await bigHost.listen();
     const bigClient = new Client({ name: 'big-unit-client', version: '0.0.0' });
@@ -877,6 +880,7 @@ describe('ZB-4, ZB-6, ZB-8: Zillow layer MCP wording, summaries and links', () =
       permitYears: zStore.meta.permitYears,
       layerCoverage: zStore.layerCoverage,
       port: 0,
+      log: () => {},
     });
     await zHost.listen();
     const zClient = new Client({ name: 'zillow-test-client', version: '0.0.0' });
@@ -978,6 +982,7 @@ describe('RB-3, RB-4, RB-5: RentCast + Zillow coverage wording, source labels an
       permitYears: bothStore.meta.permitYears,
       layerCoverage: bothStore.layerCoverage,
       port: 0,
+      log: () => {},
     });
     await host.listen();
     const client = new Client({ name: 'rc-zillow-client', version: '0.0.0' });
@@ -1064,5 +1069,200 @@ describe('E6-4 & E6-5: per-field boolean presence wording and separate beds/livi
     assert.doesNotMatch(searchDesc, /beds and living area for/);
     assert.ok(searchDesc.length < 2500, `search_homes description length ${searchDesc.length} must be < 2500`);
     assert.ok(detailsDesc.length < 1300, `home_details description length ${detailsDesc.length} must be < 1300`);
+  });
+});
+
+describe('tool_call JSON logging', () => {
+  test('writes one JSON line to real stdout per tool call with exact keys and never logs argument values, tokens, paths, headers, IPs, or errors', async () => {
+    const SECRET_TOKEN = 'BluefinLogTestToken_0123456789ABCDEFabcdef';
+    const SECRET_NEED = 'DistinctivePrivateNeed_94821';
+    const SECRET_TEXT = 'UnmatchedPrivateWord_77319';
+    const SECRET_ADDRESS = '650 Waverley St';
+    const SECRET_UNIT = 'PrivateUnit_42Z';
+    const SECRET_ERR = 'InternalErrEcho_88201_650_Waverley';
+    const SECRET_HEADER = 'PrivateHeaderVal_55410';
+
+    const probeScript = [
+      'import http from "node:http";',
+      'import { readFile } from "node:fs/promises";',
+      'import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";',
+      `import { createHost } from ${JSON.stringify(SERVER_MODULE_URL)};`,
+      `import { buildStore } from ${JSON.stringify(new URL('../src/store.mjs', import.meta.url).href)};`,
+      `import { createQuerySchema, detailsSchema } from ${JSON.stringify(new URL('../src/query.mjs', import.meta.url).href)};`,
+      `import { createFind } from ${JSON.stringify(new URL('../src/find.mjs', import.meta.url).href)};`,
+      `import { createDetails } from ${JSON.stringify(new URL('../src/details.mjs', import.meta.url).href)};`,
+      `const fixture = JSON.parse(await readFile(${JSON.stringify(FIXTURE_PATH)}, "utf8"));`,
+      'const store = buildStore(fixture);',
+      'const find = createFind(store);',
+      'const details = createDetails(store);',
+      'let nextSearchThrows = false;',
+      'let nextDetailsThrows = false;',
+      // 1) Local mode via real MCP client with default console.log (no log override)
+      'const host = await createHost({',
+      `  search: (q) => { if (nextSearchThrows) { nextSearchThrows = false; throw new RangeError(${JSON.stringify(SECRET_ERR)}); } return find(q); },`,
+      `  details: (q) => { if (nextDetailsThrows) { nextDetailsThrows = false; throw new RangeError(${JSON.stringify(SECRET_ERR)}); } return details(q); },`,
+      '  querySchema: createQuerySchema(store),',
+      '  detailsSchema,',
+      '  permitYears: store.meta.permitYears,',
+      '  port: 0,',
+      '});',
+      'await host.listen();',
+      'const client = new Client({ name: "log-test-client", version: "0.0.0" });',
+      'try {',
+      '  await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${host.port}/mcp`)));',
+      `  await client.callTool({ name: "search_homes", arguments: { text: "Waverley " + ${JSON.stringify(SECRET_TEXT)}, otherNeeds: [${JSON.stringify(SECRET_NEED)}], tags: ["historic"] } });`,
+      '  await client.callTool({ name: "search_homes", arguments: { zips: ["94025"] } });',
+      '  nextSearchThrows = true;',
+      `  const errS = await client.callTool({ name: "search_homes", arguments: { address: ${JSON.stringify(SECRET_ADDRESS)} } });`,
+      '  if (!errS.isError) throw new Error("expected search isError");',
+      `  await client.callTool({ name: "home_details", arguments: { unit: ${JSON.stringify(SECRET_UNIT)}, address: ${JSON.stringify(SECRET_ADDRESS)} } });`,
+      '  await client.callTool({ name: "home_details", arguments: { address: "123 Main St, Menlo Park" } });',
+      '  nextDetailsThrows = true;',
+      `  const errD = await client.callTool({ name: "home_details", arguments: { address: ${JSON.stringify(SECRET_ADDRESS)} } });`,
+      '  if (!errD.isError) throw new Error("expected details isError");',
+      '} finally {',
+      '  await client.close();',
+      '  await host.close();',
+      '}',
+      // 2) Hosted mode with ACCESS_TOKEN, Host header, and custom secret header
+      'const hosted = await createHost({',
+      '  search: find, details, querySchema: createQuerySchema(store), detailsSchema,',
+      '  permitYears: store.meta.permitYears, port: 0,',
+      `  publicHost: "bluefin.example.com", accessToken: ${JSON.stringify(SECRET_TOKEN)},`,
+      '});',
+      'await hosted.listen();',
+      'try {',
+      '  const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "home_details", arguments: { id: "pa115" } } });',
+      '  await new Promise((resolve, reject) => {',
+      '    const req = http.request({',
+      '      host: "127.0.0.1", port: hosted.port, method: "POST",',
+      `      path: "/t/" + ${JSON.stringify(SECRET_TOKEN)} + "/mcp",`,
+      `      headers: { host: "bluefin.example.com", "content-type": "application/json", accept: "application/json, text/event-stream", "x-custom-secret": ${JSON.stringify(SECRET_HEADER)} },`,
+      '    }, (res) => { res.resume(); res.on("end", () => res.statusCode === 200 ? resolve() : reject(new Error("status " + res.statusCode))); });',
+      '    req.on("error", reject);',
+      '    req.end(body);',
+      '  });',
+      '} finally {',
+      '  await hosted.close();',
+      '}',
+    ].join('\n');
+
+    const { stdout, stderr } = await execFileAsync(process.execPath, ['--input-type=module', '-e', probeScript], {
+      cwd: ROOT,
+      timeout: 15_000,
+    });
+    assert.equal(stderr, '', `unexpected stderr: ${stderr}`);
+
+    const lines = stdout.trim().split('\n').filter(Boolean);
+    assert.equal(lines.length, 7, `expected 7 log lines, got ${lines.length}: ${stdout}`);
+
+    // Never leak any argument value, token, path, error message, header, or IP
+    for (const secret of [
+      SECRET_TOKEN,
+      SECRET_NEED,
+      SECRET_TEXT,
+      SECRET_ADDRESS,
+      'Waverley',
+      SECRET_UNIT,
+      SECRET_ERR,
+      SECRET_HEADER,
+      '94025',
+      'Menlo Park',
+      'pa115',
+      '/t/',
+      '/mcp',
+      '127.0.0.1',
+      'bluefin.example.com',
+    ]) {
+      assert.equal(stdout.includes(secret), false, `stdout must not contain "${secret}": ${stdout}`);
+    }
+
+    const entries = lines.map((line) => JSON.parse(line));
+
+    // 1. Normal search_homes
+    assert.deepEqual(Object.keys(entries[0]).sort(), ['event', 'filters', 'matched', 'ms', 'outcome', 'tool', 'unknown']);
+    assert.equal(entries[0].event, 'tool_call');
+    assert.equal(entries[0].tool, TOOL_NAME);
+    assert.equal(entries[0].outcome, 'home');
+    assert.equal(entries[0].matched, 1);
+    assert.equal(entries[0].unknown, 0);
+    assert.deepEqual(entries[0].filters, ['otherNeeds', 'tags', 'text']);
+    assert.ok(Number.isInteger(entries[0].ms) && entries[0].ms >= 0);
+
+    // 2. Refusal search_homes
+    assert.deepEqual(Object.keys(entries[1]).sort(), ['event', 'filters', 'matched', 'ms', 'outcome', 'tool', 'unknown']);
+    assert.equal(entries[1].outcome, 'refusal');
+    assert.equal(entries[1].matched, 0);
+    assert.equal(entries[1].unknown, 0);
+    assert.deepEqual(entries[1].filters, ['zips']);
+
+    // 3. Error search_homes
+    assert.deepEqual(Object.keys(entries[2]).sort(), ['event', 'filters', 'ms', 'outcome', 'tool']);
+    assert.equal(entries[2].outcome, 'error');
+    assert.deepEqual(entries[2].filters, ['address']);
+
+    // 4. Normal home_details (no matched/unknown keys)
+    assert.deepEqual(Object.keys(entries[3]).sort(), ['event', 'filters', 'ms', 'outcome', 'tool']);
+    assert.equal(entries[3].event, 'tool_call');
+    assert.equal(entries[3].tool, DETAILS_TOOL_NAME);
+    assert.equal(entries[3].outcome, 'candidates');
+    assert.deepEqual(entries[3].filters, ['address', 'unit']);
+    assert.ok(Number.isInteger(entries[3].ms) && entries[3].ms >= 0);
+
+    // 5. Refusal home_details
+    assert.deepEqual(Object.keys(entries[4]).sort(), ['event', 'filters', 'ms', 'outcome', 'tool']);
+    assert.equal(entries[4].outcome, 'refusal');
+    assert.deepEqual(entries[4].filters, ['address']);
+
+    // 6. Error home_details
+    assert.deepEqual(Object.keys(entries[5]).sort(), ['event', 'filters', 'ms', 'outcome', 'tool']);
+    assert.equal(entries[5].outcome, 'error');
+    assert.deepEqual(entries[5].filters, ['address']);
+
+    // 7. Hosted mode home_details
+    assert.deepEqual(Object.keys(entries[6]).sort(), ['event', 'filters', 'ms', 'outcome', 'tool']);
+    assert.equal(entries[6].event, 'tool_call');
+    assert.equal(entries[6].tool, DETAILS_TOOL_NAME);
+    assert.equal(entries[6].outcome, 'home');
+    assert.deepEqual(entries[6].filters, ['id']);
+    assert.ok(Number.isInteger(entries[6].ms) && entries[6].ms >= 0);
+  });
+
+  test('a failing log function is swallowed and never breaks tool calls', async () => {
+    const { host, base } = await startHost({
+      log: () => { throw new Error('stdout closed'); },
+    });
+    const client = new Client({ name: 'broken-log-client', version: '0.0.0' });
+    try {
+      await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
+      const s = await client.callTool({ name: TOOL_NAME, arguments: { tags: ['historic'] } });
+      assert.ok(!s.isError);
+      assert.equal(s.structuredContent.counts.matched, 2);
+
+      const d = await client.callTool({ name: DETAILS_TOOL_NAME, arguments: { id: 'pa115' } });
+      assert.ok(!d.isError);
+      assert.equal(d.structuredContent.kind, 'home');
+    } finally {
+      await client.close();
+      await host.close();
+    }
+  });
+
+  test('non-logging test hosts stay silent on console.log', async () => {
+    const logged = [];
+    const origLog = console.log;
+    console.log = (...args) => { logged.push(args.join(' ')); };
+    const { host, base } = await startHost();
+    const client = new Client({ name: 'silent-log-client', version: '0.0.0' });
+    try {
+      await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
+      await client.callTool({ name: TOOL_NAME, arguments: { tags: ['historic'] } });
+      await client.callTool({ name: DETAILS_TOOL_NAME, arguments: { id: 'pa115' } });
+    } finally {
+      console.log = origLog;
+      await client.close();
+      await host.close();
+    }
+    assert.deepEqual(logged, []);
   });
 });

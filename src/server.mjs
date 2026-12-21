@@ -131,6 +131,7 @@ export async function createHost({
   tunnelHost = null,
   publicHost = null,
   accessToken = null,
+  log = console.log,
 }) {
   if (Boolean(publicHost) !== Boolean(accessToken)) {
     throw new Error('Hosted mode requires both publicHost and accessToken');
@@ -172,6 +173,7 @@ export async function createHost({
       permitYears,
       layerCoverage,
       icons,
+      log,
     }),
     { onerror: () => {} },
   );
