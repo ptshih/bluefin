@@ -1,8 +1,8 @@
 // Layered home store: validates public layer, merges paid layers without overwriting public facts,
 // and builds typed-array columns, token/text/street indices and id lookup for fast offline Palo Alto search.
-import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readLayers } from './db.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -1524,43 +1524,8 @@ export function buildStore(publicLayer, paidLayers = []) {
   };
 }
 
-async function readJsonFile(filePath, label) {
-  let text;
-  try {
-    text = await readFile(filePath, 'utf8');
-  } catch (err) {
-    if (err.code === 'ENOENT') {
-      throw new Error(`Missing required ${label} file: ${filePath}`);
-    }
-    throw new Error(`Cannot read ${label} file ${filePath}: ${err.message}`);
-  }
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error(`Invalid JSON in ${label} file: ${filePath}`);
-  }
-}
-
 export async function loadStore({ dataDir = path.join(ROOT, 'data') } = {}) {
-  const layersDir = path.join(dataDir, 'layers');
-  const publicPath = path.join(layersDir, 'public.json');
-  const publicLayer = await readJsonFile(publicPath, 'public layer (data/layers/public.json)');
-
-  let entries = [];
-  try {
-    entries = await readdir(layersDir);
-  } catch (err) {
-    throw new Error(`Cannot list layers directory ${layersDir}: ${err.message}`);
-  }
-
-  const paidFiles = entries
-    .filter((f) => f.endsWith('.json') && f !== 'public.json' && !f.startsWith('.'))
-    .sort((a, b) => a.localeCompare(b));
-
-  const paidLayers = [];
-  for (const file of paidFiles) {
-    paidLayers.push(await readJsonFile(path.join(layersDir, file), `paid layer (${file})`));
-  }
-
+  const dbPath = path.join(dataDir, 'bluefin.db');
+  const { publicLayer, paidLayers } = readLayers(dbPath);
   return buildStore(publicLayer, paidLayers);
 }

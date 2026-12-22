@@ -25,6 +25,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -36,6 +37,8 @@ from typing import Callable, Iterator
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+
+import bluefin_db  # noqa: E402
 
 from layer_public import (  # noqa: E402
     PROJECT_ROOT,
@@ -1208,10 +1211,16 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"External raw directory (default: {DEFAULT_RAW_DIR})",
     )
     parser.add_argument(
+        "--db",
+        type=Path,
+        default=bluefin_db.DEFAULT_DB,
+        help=f"SQLite database to read public layer from when --public is omitted (default: {bluefin_db.DEFAULT_DB})",
+    )
+    parser.add_argument(
         "--public",
         type=Path,
-        default=DEFAULT_PUBLIC_LAYER,
-        help=f"Public layer JSON (default: {DEFAULT_PUBLIC_LAYER})",
+        default=None,
+        help="Optional explicit public layer JSON (if omitted, exported from --db into a temporary folder).",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -1238,6 +1247,20 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+@contextmanager
+def _resolve_public_path(public_arg: Path | None, db_arg: Path) -> Iterator[Path]:
+    if public_arg is not None:
+        yield public_arg
+        return
+    with tempfile.TemporaryDirectory(prefix="bluefin-zillow-fetch-") as tmp_dir:
+        out_path = Path(tmp_dir) / "public.json"
+        try:
+            bluefin_db.export_layer(db_arg.expanduser().resolve(), "public", out_path)
+        except KeyError as exc:
+            raise ValueError(str(exc)) from exc
+        yield out_path
+
+
 def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -1249,13 +1272,14 @@ def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
 
     if args.command == "plan":
         try:
-            plan = compute_plan(
-                raw_dir=raw_dir,
-                public_path=args.public,
-                only=args.only,
-                retry_misses=args.retry_misses,
-                ids_file=args.ids_file,
-            )
+            with _resolve_public_path(args.public, args.db) as public_path:
+                plan = compute_plan(
+                    raw_dir=raw_dir,
+                    public_path=public_path,
+                    only=args.only,
+                    retry_misses=args.retry_misses,
+                    ids_file=args.ids_file,
+                )
         except (ValueError, OSError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2
@@ -1267,12 +1291,13 @@ def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
 
     if args.command == "status":
         try:
-            st = compute_status(
-                raw_dir=raw_dir,
-                public_path=args.public,
-                only=args.only,
-                ids_file=args.ids_file,
-            )
+            with _resolve_public_path(args.public, args.db) as public_path:
+                st = compute_status(
+                    raw_dir=raw_dir,
+                    public_path=public_path,
+                    only=args.only,
+                    ids_file=args.ids_file,
+                )
         except (ValueError, OSError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2
@@ -1287,18 +1312,19 @@ def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
             print("Error: run requires --max-usd with a positive dollar limit.", file=sys.stderr)
             return 2
         try:
-            res = run_fetch(
-                raw_dir=raw_dir,
-                public_path=args.public,
-                max_usd=args.max_usd,
-                only=args.only,
-                ids_file=args.ids_file,
-                limit=args.limit,
-                threads=args.threads,
-                retry_misses=args.retry_misses,
-                timeout=args.timeout,
-                runner=runner,
-            )
+            with _resolve_public_path(args.public, args.db) as public_path:
+                res = run_fetch(
+                    raw_dir=raw_dir,
+                    public_path=public_path,
+                    max_usd=args.max_usd,
+                    only=args.only,
+                    ids_file=args.ids_file,
+                    limit=args.limit,
+                    threads=args.threads,
+                    retry_misses=args.retry_misses,
+                    timeout=args.timeout,
+                    runner=runner,
+                )
         except (ValueError, RunLockError, OSError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2

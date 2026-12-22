@@ -1163,5 +1163,90 @@ class LayerZillowBuildTests(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class TestMainDatabaseHandling(unittest.TestCase):
+    def test_main_default_db_mode_exports_builds_imports_and_removes_temp_dir(self):
+        import io
+        from unittest import mock
+        import bluefin_db
+
+        pub_doc = json.loads((FIXTURES_DIR / "public_sample.json").read_text(encoding="utf-8"))
+        rc_doc = {
+            "meta": {"layer": "rentcast"},
+            "facts": {
+                pub_doc["homes"][0]["id"]: {
+                    "propertyType": "Single Family",
+                    "taxAssessments": [{"year": 2024, "total": 2_000_000}],
+                }
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db_path = root / "bluefin.db"
+            pub_seed = root / "seed-public.json"
+            rc_seed = root / "seed-rentcast.json"
+            pub_seed.write_text(json.dumps(pub_doc), encoding="utf-8")
+            rc_seed.write_text(json.dumps(rc_doc), encoding="utf-8")
+            bluefin_db.import_layer(db_path, "public", pub_seed)
+            bluefin_db.import_layer(db_path, "rentcast", rc_seed)
+
+            raw_dir = root / "raw-zillow"
+            raw_dir.mkdir()
+            first = pub_doc["homes"][0]
+            (raw_dir / f"zillow-{first['id']}.json").write_text(
+                _make_zillow_json(
+                    street=first["address"],
+                    zip_code=first["zip"],
+                    price=3_200_000.0,
+                ),
+                encoding="utf-8",
+            )
+            gap_path = root / "gap-report-zillow.json"
+            seen_dirs: list[Path] = []
+            seen_rc_present: list[bool] = []
+            real_build = lz.build_zillow_layer
+
+            def spy_build(*, raw_dir, public_path, rentcast_path, out_layer_path, out_gap_path):
+                seen_dirs.append(public_path.parent)
+                self.assertEqual(public_path.parent, out_layer_path.parent)
+                seen_rc_present.append(rentcast_path is not None and rentcast_path.is_file())
+                return real_build(
+                    raw_dir=raw_dir,
+                    public_path=public_path,
+                    rentcast_path=rentcast_path,
+                    out_layer_path=out_layer_path,
+                    out_gap_path=out_gap_path,
+                )
+
+            with mock.patch.object(lz, "build_zillow_layer", side_effect=spy_build):
+                with mock.patch("sys.stdout", new=io.StringIO()):
+                    rc = lz.main(
+                        ["--raw", str(raw_dir), "--db", str(db_path), "--out-gap", str(gap_path)]
+                    )
+
+            self.assertEqual(rc, 0)
+            self.assertEqual(seen_rc_present, [True])
+            self.assertEqual(len(seen_dirs), 1)
+            self.assertFalse(seen_dirs[0].exists(), "temp folder must be removed after main()")
+            z_layer = bluefin_db.read_layer(db_path, "zillow")
+            self.assertIn(first["id"], z_layer["facts"])
+            ok, errors, _ = bluefin_db.check_db(db_path)
+            self.assertTrue(ok, errors)
+
+            # Public-only DB (no rentcast layer) also works cleanly.
+            db_pub_only = root / "public-only.db"
+            bluefin_db.import_layer(db_pub_only, "public", pub_seed)
+            seen_dirs.clear()
+            seen_rc_present.clear()
+            with mock.patch.object(lz, "build_zillow_layer", side_effect=spy_build):
+                with mock.patch("sys.stdout", new=io.StringIO()):
+                    rc2 = lz.main(
+                        ["--raw", str(raw_dir), "--db", str(db_pub_only), "--out-gap", str(gap_path)]
+                    )
+            self.assertEqual(rc2, 0)
+            self.assertEqual(seen_rc_present, [False])
+            self.assertFalse(seen_dirs[0].exists())
+            self.assertIn(first["id"], bluefin_db.read_layer(db_pub_only, "zillow")["facts"])
+
+
 if __name__ == "__main__":
     unittest.main()

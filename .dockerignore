@@ -15,3 +15,7 @@ data/.homes-stage
 .gitignore
 .gcloudignore
 data/gap-report*.json
+data/layers
+data/bluefin.db-*
+data/.bluefin.db.*
+data/bluefin.db.*

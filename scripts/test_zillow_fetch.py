@@ -930,5 +930,47 @@ class F8RetryMissesReservationTests(unittest.TestCase):
         self.assertAlmostEqual(res["spendUsd"], charged, places=6)
 
 
+class TestMainDatabaseHandling(unittest.TestCase):
+    def test_main_default_db_mode_exports_public_and_removes_temp_dir(self):
+        import io
+        from unittest import mock
+        import bluefin_db
+
+        pub_path = SCRIPTS_DIR / "fixtures" / "zillow" / "public_sample.json"
+        pub_doc = json.loads(pub_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db_path = root / "bluefin.db"
+            bluefin_db.import_layer(db_path, "public", pub_path)
+            raw_dir = root / "raw-zillow"
+            raw_dir.mkdir()
+
+            seen_dirs: list[Path] = []
+            real_compute_plan = zf.compute_plan
+
+            def spy_plan(*, raw_dir, public_path, only=None, retry_misses=False, ids_file=None):
+                seen_dirs.append(public_path.parent)
+                self.assertTrue(public_path.is_file())
+                return real_compute_plan(
+                    raw_dir=raw_dir,
+                    public_path=public_path,
+                    only=only,
+                    retry_misses=retry_misses,
+                    ids_file=ids_file,
+                )
+
+            buf = io.StringIO()
+            with mock.patch.object(zf, "compute_plan", side_effect=spy_plan):
+                with mock.patch("sys.stdout", new=buf):
+                    rc = zf.main(["--raw", str(raw_dir), "--db", str(db_path), "plan", "--json"])
+
+            self.assertEqual(rc, 0)
+            self.assertEqual(len(seen_dirs), 1)
+            self.assertFalse(seen_dirs[0].exists(), "temp folder must be removed after main()")
+            plan = json.loads(buf.getvalue())
+            self.assertEqual(plan["homes"], len(pub_doc["homes"]))
+
+
 if __name__ == "__main__":
     unittest.main()

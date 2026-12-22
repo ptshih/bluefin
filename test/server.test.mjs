@@ -6,7 +6,7 @@ import http from 'node:http';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { existsSync } from 'node:fs';
-import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +23,7 @@ const RENTCAST_FIXTURE_PATH = fileURLToPath(new URL('./fixtures/rentcast-layer.j
 const RENTCAST_FIXTURE = JSON.parse(await readFile(RENTCAST_FIXTURE_PATH, 'utf8'));
 
 import { createHost, resolveConfig } from '../src/server.mjs';
+import { requirePython3, writeTestDb } from './helpers/db.mjs';
 import { buildStore, REFUSAL_MESSAGE } from '../src/store.mjs';
 import { createQuerySchema, detailsSchema } from '../src/query.mjs';
 import { createFind } from '../src/find.mjs';
@@ -802,12 +803,12 @@ describe('hosted mode http & mcp', () => {
 });
 
 describe('hosted startup secrets, log hygiene, and no web/ directory', () => {
-  test('main starts with no web/ directory, deletes ACCESS_TOKEN and RENTCAST_API_KEY, and logs startup line without secrets', async () => {
+  test('main starts with no web/ directory, deletes ACCESS_TOKEN and RENTCAST_API_KEY, and logs startup line without secrets', async (t) => {
+    if (!requirePython3(t)) return;
     assert.equal(existsSync(path.join(ROOT, 'web')), false, 'web/ directory must not exist');
 
     const dataDir = await mkdtemp(path.join(tmpdir(), 'bf-main-data-'));
-    await mkdir(path.join(dataDir, 'layers'), { recursive: true });
-    await writeFile(path.join(dataDir, 'layers', 'public.json'), JSON.stringify(FIXTURE));
+    await writeTestDb(dataDir, [['public', FIXTURE]]);
 
     const probeScript = [
       `const { main } = await import(${JSON.stringify(SERVER_MODULE_URL)});`,

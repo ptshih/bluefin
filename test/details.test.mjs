@@ -17,6 +17,7 @@ import {
 } from '../src/details.mjs';
 import { createFind } from '../src/find.mjs';
 import { summarizeDetails } from '../src/summary.mjs';
+import { requireRealData } from './helpers/db.mjs';
 
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/public-layer.json', import.meta.url));
 const FIXTURE = JSON.parse(await readFile(FIXTURE_PATH, 'utf8'));
@@ -933,7 +934,8 @@ describe('v0.6.0 text-only home_details: guidance, links, URL guards, multi-unit
     assert.equal(bigLines.at(-1), MULTI_UNIT_CLOSING);
   });
 
-  test('one-home text stays <= 6,500 chars on every real home with a listing or more than ten permits', async () => {
+  test('one-home text stays <= 6,500 chars on every real home with a listing or more than ten permits', async (t) => {
+    if (!requireRealData(t)) return;
     const realStore = await loadStore();
     const realDetails = createDetails(realStore);
     let checked = 0;

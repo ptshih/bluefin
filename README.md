@@ -97,22 +97,33 @@ Each search result carries a line that tells ChatGPT what to do next: narrow, li
 
 ChatGPT sends the whole search every turn, so a follow-up keeps the earlier requirements. The server holds all three layers in memory and answers in a few hundred milliseconds.
 
-Three choices worth explaining:
+Choices worth explaining:
 
 - **Protocol.** The server speaks the current MCP revision (2026-07-28), which has no sessions and no handshake, and the earlier handshake for clients that still use it.
 - **Access.** The address holds a long secret rather than an OAuth sign-in. The server is read-only and has no accounts, so a sign-in would add a step for a reviewer and protect nothing more. A product with user accounts would use OAuth.
-- **Storage.** The data is three JSON files read into memory at startup. All 28,347 homes load in under a second and a search takes a few milliseconds inside the server, so a database would add a moving part and no speed. At millions of homes I'd move to SQLite, which is built into Node, or DuckDB.
+- **Storage.** The data is one SQLite file, read into memory at startup. Search runs in memory and takes a few milliseconds, so SQLite isn't here for speed. It gives me one file to ship, a check at startup that refuses a damaged or half-written file, and SQL for looking at the data. It uses the SQLite built into Node, so there is nothing to install.
+- **Results.** Both tools declare the shape of what they return, and a test checks every one of the 28,347 homes against it.
+- **Logging.** Each tool call writes one line: the tool, how it ended, how many homes matched, which filters were used and how long it took. It never records what was typed, so an address someone looked up isn't in the logs. A call rejected for invalid arguments isn't logged yet.
 
 ## Run it locally
 
-Use Node.js 24 or newer.
+Use Node.js 26 or newer.
 
 ```sh
 npm ci
 npm start
 ```
 
-The MCP endpoint is `http://127.0.0.1:8787/mcp`. There is no web page. The data is in `data/layers/` and needs no key.
+The MCP endpoint is `http://127.0.0.1:8787/mcp`. There is no web page.
+
+This repository has the code and no home data. The hosted server has all of it. To run your own copy, build the city layer first. It is free and needs no key:
+
+```sh
+python3 scripts/public_fetch.py
+python3 scripts/layer_public.py
+```
+
+That writes `data/bluefin.db`, and the server runs on it. The RentCast and Zillow layers need paid keys. The [data guide](docs/data.md) covers them.
 
 ## Host it
 
@@ -136,7 +147,10 @@ python3 scripts/test_layer_public.py
 python3 scripts/test_rentcast.py
 python3 scripts/test_zillow.py
 python3 scripts/test_zillow_fetch.py
+python3 scripts/test_bluefin_db.py
 ```
+
+Tests that need the full data are skipped when it isn't there.
 
 ## Data and credits
 

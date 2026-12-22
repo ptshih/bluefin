@@ -10,6 +10,7 @@ import { buildStore, loadStore, REFUSAL_MESSAGE } from '../src/store.mjs';
 import { createQuerySchema } from '../src/query.mjs';
 import { createFind } from '../src/find.mjs';
 import { projectSlimSearch } from '../src/slim.mjs';
+import { requireRealData } from './helpers/db.mjs';
 
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/public-layer.json', import.meta.url));
 const FIXTURE = JSON.parse(await readFile(FIXTURE_PATH, 'utf8'));
@@ -1894,7 +1895,8 @@ describe('Spec 3.2.1: minListPrice, maxListPrice filters and listPrice / listPri
     assert.deepEqual(asc.homes.map((h) => h.id), ['pa116', 'pa9001', 'pa115', 'pa47218']);
   });
 
-  test('real data: 28 homes listed for sale, 15 with asking price under $3.5M, sorted by listPrice / listPriceAsc', async () => {
+  test('real data: 28 homes listed for sale, 15 with asking price under $3.5M, sorted by listPrice / listPriceAsc', async (t) => {
+    if (!requireRealData(t)) return;
     const realStore = await loadStore();
     const realSchema = createQuerySchema(realStore);
     const realFind = createFind(realStore);

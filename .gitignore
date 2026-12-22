@@ -15,3 +15,5 @@ data/bluefin.db-journal
 data/bluefin.db-wal
 data/bluefin.db-shm
 data/gap-report*.json
+data/.bluefin.db.*
+data/bluefin.db.*

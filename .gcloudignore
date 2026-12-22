@@ -15,3 +15,7 @@ data/.homes-stage/
 .gitignore
 data/gap-report*.json
 data/neighborhoods.json
+data/layers/
+data/bluefin.db-*
+data/.bluefin.db.*
+data/bluefin.db.*

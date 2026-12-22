@@ -9,6 +9,7 @@ import { buildStore, loadStore, REFUSAL_MESSAGE } from '../src/store.mjs';
 import { createQuerySchema } from '../src/query.mjs';
 import { createFind } from '../src/find.mjs';
 import { executeSlimSearch, LIST_RULE, SLIM_SHAPE } from '../src/slim.mjs';
+import { requireRealData } from './helpers/db.mjs';
 
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/public-layer.json', import.meta.url));
 const FIXTURE = JSON.parse(await readFile(FIXTURE_PATH, 'utf8'));
@@ -222,7 +223,8 @@ describe('Spec 3.2: every next stage and exact wording', () => {
 });
 
 describe('Spec 3.2: real-data size budgets (<= 2,000 text, <= 3,500 structured for 5 homes)', () => {
-  test('meets text and structured budgets on named queries including spec example and many-tag worst case', async () => {
+  test('meets text and structured budgets on named queries including spec example and many-tag worst case', async (t) => {
+    if (!requireRealData(t)) return;
     const realStore = await loadStore();
     const realSchema = createQuerySchema(realStore);
     const runSearch = makeRunner(realStore);
@@ -303,7 +305,8 @@ describe('Spec 3.2: real-data size budgets (<= 2,000 text, <= 3,500 structured f
 });
 
 describe('type split agrees with the propertyTypes filter', () => {
-  test('each property-type count equals what filtering by that type returns, and the split adds up', async () => {
+  test('each property-type count equals what filtering by that type returns, and the split adds up', async (t) => {
+    if (!requireRealData(t)) return;
     const realStore = await loadStore();
     const runSearch = makeRunner(realStore);
     const cases = [

@@ -3,6 +3,9 @@ name: data
 description: What each data layer holds, how records are matched to a home, what is withheld, and how to rebuild the layers.
 type: procedure
 covers:
+  - scripts/schema.sql
+  - scripts/bluefin_db.py
+  - src/db.mjs
   - scripts/public_fetch.py
   - scripts/layer_public.py
   - scripts/permit_words.txt
@@ -14,13 +17,13 @@ covers:
 
 # Data layers
 
-The server reads three files from `data/layers/` at startup. Each is built by a script from raw replies kept outside the project, in `~/.local/share/bluefin/raw/`. Rebuilding a layer makes no outside request. Only the fetch scripts do.
+The server reads one SQLite database, `data/bluefin.db` (git-ignored), into memory at startup. The database holds three layers (`public`, `rentcast`, `zillow`), each built by a script from raw replies kept outside the project in `~/.local/share/bluefin/raw/` and written atomically through `scripts/bluefin_db.py`. Rebuilding a layer makes no outside request. Only the fetch scripts do.
 
-| Layer | File | Homes | Built from |
+| Layer | Name in `layers` | Homes | Built from |
 | --- | --- | --- | --- |
-| Public | `public.json` | 28,347 (every residential address) | City of Palo Alto address points, parcels and permits; California HCD Table A2 |
-| RentCast | `rentcast.json` | 19,620 with at least one fact | RentCast property records and listings |
-| Zillow | `zillow.json` | 890 | Zillow home pages, fetched through treg |
+| Public | `public` | 28,347 (every residential address) | City of Palo Alto address points, parcels and permits; California HCD Table A2 |
+| RentCast | `rentcast` | 19,620 with at least one fact | RentCast property records and listings |
+| Zillow | `zillow` | 890 | Zillow home pages, fetched through treg |
 
 ## The layering rule
 
@@ -56,9 +59,22 @@ Permit tags and the homes carrying each: remodel 4,500, reroof 3,859, kitchen re
 - No owner, resident, agent, broker or contractor fields reach the app. They stay in the raw replies outside the project.
 - Permit text ships only words from `scripts/permit_words.txt`, a reviewed list of 1,657 words that appear in at least ten permits. Any other word becomes "…". Numbers and sizes are kept. Phone numbers, emails and links are removed first. 8,964 of the 42,800 permit texts have at least one word replaced and 174 are withheld entirely. Tags are computed before this step, so it doesn't change them.
 
-## Rebuilding
+## Building from a fresh clone
 
-Build in this order. Each command reads the raw folder and writes its layer and a gap report.
+The repository does not commit `data/bluefin.db`. Without it, `npm test` skips the real-data tests and passes, and `npm start` exits with the build command.
+
+To build a free, public-only database from scratch:
+
+```sh
+python3 scripts/public_fetch.py
+python3 scripts/layer_public.py
+```
+
+The server starts on a public-only database and `npm test` still passes (real-data tests require all three layers; set `BLUEFIN_REQUIRE_DATA=1` to fail on any skipped test). Adding `rentcast` and `zillow` requires raw replies in `~/.local/share/bluefin/raw/` or new fetches with API keys (see below).
+
+## Rebuilding and checking
+
+Build in this order. Each script reads the raw folder, imports its layer into `data/bluefin.db` atomically through `scripts/bluefin_db.py`, and writes a git-ignored gap report under `data/`.
 
 ```sh
 python3 scripts/layer_public.py
@@ -66,7 +82,29 @@ python3 scripts/layer_rentcast.py
 python3 scripts/layer_zillow.py
 ```
 
-Restart the server to load the new files.
+Verify the database before starting or deploying:
+
+```sh
+python3 scripts/bluefin_db.py check
+```
+
+`check` verifies `PRAGMA integrity_check`, `user_version = 1`, that no SQLite side files (`-journal`, `-wal`, `-shm`) are left behind, and that every layer's actual row count matches `layers.rows` (exiting 1 on any mismatch). `scripts/bluefin_db.py` also supports `import <name> <json>` and `export <name> <json>` (with `--db` defaulting to `data/bluefin.db`). Restart the server to load the updated database.
+
+Run one layer script at a time: each rewrites the whole file, so two at once would lose one update. A script that is killed part-way leaves the database untouched, and may leave a `data/.bluefin.db.*` file and a `bluefin-*` folder in the system temp folder. Both are safe to delete.
+
+## Inspecting the database
+
+The server reads only the `layers`, `homes`, and `facts` tables (`scripts/schema.sql`). Three read-only SQL views are defined for ad-hoc inspection with `sqlite3`:
+
+- `home_fields`: `id`, `address`, `unit`, `zip`, `neighborhood`, `lot_sqft`, `year_built` from `homes`.
+- `permits`: one row per permit (`home_id`, `date`, `year`, `source`, `tags`, `text`, `value`).
+- `fact_values`: one row per paid fact (`layer`, `home_id`, `field`, `value`).
+
+```sh
+sqlite3 -readonly data/bluefin.db "SELECT name, rows FROM layers;"
+sqlite3 -readonly data/bluefin.db "SELECT year, count(*) FROM permits GROUP BY year ORDER BY year;"
+sqlite3 -readonly data/bluefin.db "SELECT neighborhood, count(*) FROM home_fields GROUP BY neighborhood ORDER BY 2 DESC LIMIT 10;"
+```
 
 ## Fetching again
 

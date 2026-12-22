@@ -14,6 +14,7 @@ import { createQuerySchema, detailsSchema } from '../src/query.mjs';
 import { createHost } from '../src/server.mjs';
 import { executeSlimSearch } from '../src/slim.mjs';
 import { buildStore, loadStore } from '../src/store.mjs';
+import { requireRealData } from './helpers/db.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = path.join(ROOT, 'data');
@@ -277,7 +278,8 @@ const GOLDEN_DETAILS_ADDRESS_QUERIES = [
 ];
 
 describe('outputSchema validation', () => {
-  test('every result of the golden query set validates against its outputSchema', async () => {
+  test('every result of the golden query set validates against its outputSchema', async (t) => {
+    if (!requireRealData(t, DATA_DIR)) return;
     const store = await loadStore({ dataDir: DATA_DIR });
     const querySchema = createQuerySchema(store);
     const search = createFind(store);
@@ -313,7 +315,8 @@ describe('outputSchema validation', () => {
     assert.deepEqual([...seenKinds].sort(), ['candidates', 'home', 'notFound', 'refusal']);
   });
 
-  test('real-store sweep: home_details on all 28,347 homes and search_homes across every zip, neighborhood and filter spread validate', async () => {
+  test('real-store sweep: home_details on all 28,347 homes and search_homes across every zip, neighborhood and filter spread validate', async (t) => {
+    if (!requireRealData(t, DATA_DIR)) return;
     const store = await loadStore({ dataDir: DATA_DIR });
     const querySchema = createQuerySchema(store);
     const search = createFind(store);

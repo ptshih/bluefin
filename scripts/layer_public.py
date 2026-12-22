@@ -7,7 +7,7 @@ Reads:
   - data/neighborhoods.json (read-only) for point-in-polygon neighborhood assignment.
 
 Writes:
-  - data/layers/public.json
+  - the public layer into data/bluefin.db (or the JSON file given with --out)
   - data/gap-report.json
   - Prints the gap table to stdout.
 """
@@ -22,8 +22,16 @@ import json
 import math
 import re
 import statistics
+import sys
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import bluefin_db  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RAW_DIR = Path.home() / ".local" / "share" / "bluefin" / "raw" / "public"
@@ -2998,11 +3006,20 @@ def print_gap_table(gap: dict) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Build data/layers/public.json and data/gap-report.json offline from --raw."
+        description="Build Palo Alto Layer 1 (public) offline from --raw into data/bluefin.db (or --out JSON)."
     )
     parser.add_argument("--raw", default=str(DEFAULT_RAW_DIR))
     parser.add_argument("--neighborhoods", default=str(DEFAULT_NEIGHBORHOODS))
-    parser.add_argument("--out", default=str(DEFAULT_OUT_LAYER))
+    parser.add_argument(
+        "--db",
+        default=str(bluefin_db.DEFAULT_DB),
+        help=f"SQLite database to import into when --out is omitted (default: {bluefin_db.DEFAULT_DB})",
+    )
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="Optional explicit output JSON path (if omitted, imports into --db via a temporary folder).",
+    )
     parser.add_argument("--gap", default=str(DEFAULT_OUT_GAP))
     parser.add_argument(
         "--candidates",
@@ -3029,12 +3046,28 @@ def main(argv: list[str] | None = None) -> int:
             print(w)
         return 0
 
-    _, gap = build_public_layer(
-        raw_dir=Path(args.raw).expanduser().resolve(),
-        neighborhoods_path=Path(args.neighborhoods).resolve(),
-        out_layer_path=Path(args.out).resolve(),
-        out_gap_path=Path(args.gap).resolve(),
-    )
+    raw_dir = Path(args.raw).expanduser().resolve()
+    neighborhoods_path = Path(args.neighborhoods).resolve()
+    out_gap_path = Path(args.gap).resolve()
+
+    if args.out is not None:
+        _, gap = build_public_layer(
+            raw_dir=raw_dir,
+            neighborhoods_path=neighborhoods_path,
+            out_layer_path=Path(args.out).resolve(),
+            out_gap_path=out_gap_path,
+        )
+    else:
+        db_path = Path(args.db).expanduser().resolve()
+        with tempfile.TemporaryDirectory(prefix="bluefin-public-") as tmp_dir:
+            tmp_out = Path(tmp_dir) / "public.json"
+            _, gap = build_public_layer(
+                raw_dir=raw_dir,
+                neighborhoods_path=neighborhoods_path,
+                out_layer_path=tmp_out,
+                out_gap_path=out_gap_path,
+            )
+            bluefin_db.import_layer(db_path, "public", tmp_out)
     print_gap_table(gap)
     return 0
 

@@ -2698,5 +2698,65 @@ class TestLayerRentCast(unittest.TestCase):
             self.assertNotIn("scope", f_sf["listings"][0])
 
 
+class TestMainDatabaseHandling(unittest.TestCase):
+    def test_main_default_db_mode_exports_builds_imports_and_removes_temp_dir(self):
+        import io
+        from unittest import mock
+        import bluefin_db
+
+        pub_fixture = json.loads(
+            (PROJECT_ROOT / "test" / "fixtures" / "public-layer.json").read_text(encoding="utf-8")
+        )
+        rc_fixture = json.loads(
+            (PROJECT_ROOT / "test" / "fixtures" / "rentcast-layer.json").read_text(encoding="utf-8")
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db_path = root / "bluefin.db"
+            pub_seed = root / "seed-public.json"
+            pub_seed.write_text(json.dumps(pub_fixture), encoding="utf-8")
+            bluefin_db.import_layer(db_path, "public", pub_seed)
+
+            raw_dir = root / "raw"
+            raw_dir.mkdir()
+            gap_path = root / "gap-report-rentcast.json"
+            seen_dirs: list[Path] = []
+            seen_public: list[dict] = []
+
+            def fake_build(*, raw_dir, public_path, out_layer_path, out_gap_path):
+                seen_dirs.append(public_path.parent)
+                self.assertEqual(public_path.parent, out_layer_path.parent)
+                seen_public.append(json.loads(public_path.read_text(encoding="utf-8")))
+                out_layer_path.write_text(json.dumps(rc_fixture), encoding="utf-8")
+                out_gap_path.write_text("{}", encoding="utf-8")
+                gap = {
+                    "totals": {
+                        "homesWithPropertyRecord": len(rc_fixture["facts"]),
+                        "publicHomes": len(pub_fixture["homes"]),
+                    },
+                    "listings": {"matched": 0},
+                    "conflictsWithPublic": {
+                        "lotSqft": {"conflicts": 0},
+                        "yearBuilt": {"conflicts": 0},
+                    },
+                }
+                return rc_fixture, gap
+
+            with mock.patch.object(layer_rentcast, "build_rentcast_layer", side_effect=fake_build):
+                with mock.patch("sys.stdout", new=io.StringIO()):
+                    rc = layer_rentcast.main(
+                        ["--raw", str(raw_dir), "--db", str(db_path), "--out-gap", str(gap_path)]
+                    )
+
+            self.assertEqual(rc, 0)
+            self.assertEqual(seen_public, [pub_fixture])
+            self.assertEqual(len(seen_dirs), 1)
+            self.assertFalse(seen_dirs[0].exists(), "temp folder must be removed after main()")
+            self.assertEqual(bluefin_db.read_layer(db_path, "rentcast"), rc_fixture)
+            ok, errors, _ = bluefin_db.check_db(db_path)
+            self.assertTrue(ok, errors)
+
+
 if __name__ == "__main__":
     unittest.main()

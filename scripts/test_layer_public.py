@@ -2784,5 +2784,56 @@ class TestEndToEndShapeDedupeOutlineAndRules(unittest.TestCase):
                 self.assertIn(k, gap)
 
 
+class TestMainDatabaseHandling(unittest.TestCase):
+    def test_main_default_db_mode_builds_imports_and_removes_temp_dir(self):
+        from unittest import mock
+        import bluefin_db
+
+        fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db_path = root / "bluefin.db"
+            raw_dir = root / "raw"
+            raw_dir.mkdir()
+            gap_path = root / "gap-report.json"
+            seen_tmp_dirs: list[Path] = []
+
+            def fake_build(*, raw_dir, neighborhoods_path, out_layer_path, out_gap_path):
+                seen_tmp_dirs.append(out_layer_path.parent)
+                out_layer_path.write_text(json.dumps(fixture), encoding="utf-8")
+                out_gap_path.write_text("{}", encoding="utf-8")
+                gap = {
+                    "totalHomes": len(fixture["homes"]),
+                    "rawResidentialAddresses": len(fixture["homes"]),
+                    "droppedDuplicates": [],
+                    "parcelJoin": {"joined": 0, "ratePercent": 0.0},
+                    "lotSource": {},
+                    "outlineValidation": {},
+                    "permitModules": {},
+                    "scrubRemovals": {},
+                    "postBuildAssertions": {},
+                    "attachments": {},
+                    "fields": {},
+                    "byUse": {},
+                    "byZip": {},
+                    "tags": {},
+                    "permitFiles": [],
+                }
+                return fixture, gap
+
+            with mock.patch.object(layer_public, "build_public_layer", side_effect=fake_build):
+                with mock.patch("sys.stdout", new=io.StringIO()):
+                    rc = layer_public.main(
+                        ["--raw", str(raw_dir), "--db", str(db_path), "--gap", str(gap_path)]
+                    )
+
+            self.assertEqual(rc, 0)
+            self.assertEqual(len(seen_tmp_dirs), 1)
+            self.assertFalse(seen_tmp_dirs[0].exists(), "temp folder must be removed after main()")
+            self.assertEqual(bluefin_db.read_layer(db_path, "public"), fixture)
+            ok, errors, _ = bluefin_db.check_db(db_path)
+            self.assertTrue(ok, errors)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 // Store tests: public layer validation, merge invariants on generated inputs, columns, token index and capabilities.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,7 @@ import {
   mergeLayers,
   tokenizeAddress,
 } from '../src/store.mjs';
+import { requirePython3, writeTestDb } from './helpers/db.mjs';
 
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/public-layer.json', import.meta.url));
 const FIXTURE = JSON.parse(await readFile(FIXTURE_PATH, 'utf8'));
@@ -222,21 +223,20 @@ describe('mergeLayers invariants (generated inputs)', () => {
 });
 
 describe('loadStore & capabilities', () => {
-  test('throws a clear error when data/layers/public.json is missing', async () => {
+  test('throws a clear error when data/bluefin.db is missing', async () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'bf-store-empty-'));
     try {
-      await assert.rejects(() => loadStore({ dataDir: dir }), /public\.json/i);
+      await assert.rejects(() => loadStore({ dataDir: dir }), /bluefin\.db/i);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
   });
 
-  test('loads public.json and paid *.json layers beside it and computes capabilities', async () => {
+  test('loads public and paid layers from bluefin.db and computes capabilities', async (t) => {
+    if (!requirePython3(t)) return;
     const dir = await mkdtemp(path.join(tmpdir(), 'bf-store-'));
     try {
-      const layersDir = path.join(dir, 'layers');
-      await mkdir(layersDir, { recursive: true });
-      await writeFile(path.join(layersDir, 'public.json'), JSON.stringify(FIXTURE));
+      await writeTestDb(dir, [['public', FIXTURE]]);
 
       const publicOnly = await loadStore({ dataDir: dir });
       assert.equal(publicOnly.homes.length, 7);
@@ -256,7 +256,7 @@ describe('loadStore & capabilities', () => {
           pa_nonexistent: { beds: 9 },
         },
       };
-      await writeFile(path.join(layersDir, 'rentcast.json'), JSON.stringify(paidLayer));
+      await writeTestDb(dir, [['rentcast', paidLayer]]);
 
       const withPaid = await loadStore({ dataDir: dir });
       assert.equal(withPaid.homes.length, 7);
@@ -551,7 +551,7 @@ describe('RB-1 & RB-2: RentCast fields, layer order, conflicts, tolerances and p
     assert.equal(store.columns.listingKind[store.byId.get('pa9002')], 0, 'no listing data is unknown');
   });
 
-  test('RB-2: layer order is rentcast -> zillow -> other alphabetically regardless of array or disk filename order', async () => {
+  test('RB-2: layer order is rentcast -> zillow -> other alphabetically regardless of array or disk filename order', async (t) => {
     // Array order reversed: [zillow, rentcast] produces exact same result as [rentcast, zillow]
     const s1 = buildStore(cloneFixture(), [structuredClone(RENTCAST_FIXTURE), structuredClone(ZILLOW_FIXTURE)]);
     const s2 = buildStore(cloneFixture(), [structuredClone(ZILLOW_FIXTURE), structuredClone(RENTCAST_FIXTURE)]);
@@ -589,22 +589,23 @@ describe('RB-1 & RB-2: RentCast fields, layer order, conflicts, tolerances and p
       ['rentcastProperties', 'zillow'],
     );
 
-    // Disk file name order independence: 00-other-b.json, 01-zillow.json, 99-rentcast.json, 02-other-a.json
+    // Layer name order independence in bluefin.db: 00-beta, 01-zillow, 99-rentcast, 02-alpha
+    if (!requirePython3(t)) return;
     const dir = await mkdtemp(path.join(tmpdir(), 'bf-order-'));
     try {
-      const layersDir = path.join(dir, 'layers');
-      await mkdir(layersDir, { recursive: true });
-      await writeFile(path.join(layersDir, 'public.json'), JSON.stringify(FIXTURE));
-      await writeFile(path.join(layersDir, '01-zillow.json'), JSON.stringify(ZILLOW_FIXTURE));
-      await writeFile(path.join(layersDir, '99-rentcast.json'), JSON.stringify(RENTCAST_FIXTURE));
-      await writeFile(path.join(layersDir, '00-beta.json'), JSON.stringify({
-        meta: { layer: 'beta', sources: { beta: { name: 'Beta', asOf: '2026-12-20', license: null } }, fieldSources: { beds: 'beta' } },
-        facts: { pa9003: { beds: 7 } },
-      }));
-      await writeFile(path.join(layersDir, '02-alpha.json'), JSON.stringify({
-        meta: { layer: 'alpha', sources: { alpha: { name: 'Alpha', asOf: '2026-12-20', license: null } }, fieldSources: { beds: 'alpha' } },
-        facts: { pa9003: { beds: 6 } },
-      }));
+      await writeTestDb(dir, [
+        ['public', FIXTURE],
+        ['01-zillow', ZILLOW_FIXTURE],
+        ['99-rentcast', RENTCAST_FIXTURE],
+        ['00-beta', {
+          meta: { layer: 'beta', sources: { beta: { name: 'Beta', asOf: '2026-12-20', license: null } }, fieldSources: { beds: 'beta' } },
+          facts: { pa9003: { beds: 7 } },
+        }],
+        ['02-alpha', {
+          meta: { layer: 'alpha', sources: { alpha: { name: 'Alpha', asOf: '2026-12-20', license: null } }, fieldSources: { beds: 'alpha' } },
+          facts: { pa9003: { beds: 6 } },
+        }],
+      ]);
 
       const loaded = await loadStore({ dataDir: dir });
       assert.deepEqual(loaded.meta.layers, ['public', 'rentcast', 'zillow', 'alpha', 'beta']);

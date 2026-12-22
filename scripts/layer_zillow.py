@@ -3,10 +3,10 @@
 
 Reads:
   - --raw directory (default ~/.local/share/bluefin/raw/zillow/) containing zillow-<homeId>.json
-  - --public (default data/layers/public.json) — authoritative Palo Alto home list
+  - --public (default: exported from data/bluefin.db) — authoritative Palo Alto home list
 
 Writes:
-  - --out-layer (default data/layers/zillow.json) in paid-layer shape { meta, facts }
+  - --out-layer (default: imported into data/bluefin.db) in paid-layer shape { meta, facts }
   - --out-gap (default data/gap-report-zillow.json)
 
 Privacy & layer rules:
@@ -29,11 +29,14 @@ import math
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+
+import bluefin_db  # noqa: E402
 
 from layer_public import (  # noqa: E402
     POST_BUILD_ASSERT_PATTERNS,
@@ -903,22 +906,59 @@ def build_parser() -> argparse.ArgumentParser:
         description="Build Palo Alto Zillow layer and gap report from stored raw replies."
     )
     parser.add_argument("--raw", type=Path, default=DEFAULT_RAW_DIR)
-    parser.add_argument("--public", type=Path, default=DEFAULT_PUBLIC_LAYER)
-    parser.add_argument("--rentcast", type=Path, default=DEFAULT_RENTCAST_LAYER)
-    parser.add_argument("--out-layer", type=Path, default=DEFAULT_OUT_LAYER)
+    parser.add_argument("--db", type=Path, default=bluefin_db.DEFAULT_DB)
+    parser.add_argument("--public", type=Path, default=None)
+    parser.add_argument("--rentcast", type=Path, default=None)
+    parser.add_argument("--out-layer", type=Path, default=None)
     parser.add_argument("--out-gap", type=Path, default=DEFAULT_OUT_GAP)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    _, gap = build_zillow_layer(
-        raw_dir=args.raw,
-        public_path=args.public,
-        rentcast_path=args.rentcast,
-        out_layer_path=args.out_layer,
-        out_gap_path=args.out_gap,
-    )
+    db_path = args.db.expanduser().resolve()
+
+    if args.public is not None and args.rentcast is not None and args.out_layer is not None:
+        _, gap = build_zillow_layer(
+            raw_dir=args.raw,
+            public_path=args.public,
+            rentcast_path=args.rentcast,
+            out_layer_path=args.out_layer,
+            out_gap_path=args.out_gap,
+        )
+    else:
+        with tempfile.TemporaryDirectory(prefix="bluefin-zillow-") as tmp_dir:
+            tmp = Path(tmp_dir)
+            if args.public is None:
+                public_path = tmp / "public.json"
+                bluefin_db.export_layer(db_path, "public", public_path)
+            else:
+                public_path = args.public
+
+            if args.rentcast is None:
+                rc_tmp = tmp / "rentcast.json"
+                try:
+                    bluefin_db.export_layer(db_path, "rentcast", rc_tmp)
+                    rentcast_path: Path | None = rc_tmp
+                except KeyError:
+                    rentcast_path = None
+            else:
+                rentcast_path = args.rentcast
+
+            if args.out_layer is None:
+                out_layer_path = tmp / "zillow.json"
+            else:
+                out_layer_path = args.out_layer
+
+            _, gap = build_zillow_layer(
+                raw_dir=args.raw,
+                public_path=public_path,
+                rentcast_path=rentcast_path,
+                out_layer_path=out_layer_path,
+                out_gap_path=args.out_gap,
+            )
+            if args.out_layer is None:
+                bluefin_db.import_layer(db_path, "zillow", out_layer_path)
     c = gap["counts"]
     d = gap["descriptions"]
     yb = gap["conflictsWithPublic"]["yearBuilt"]

@@ -4,10 +4,10 @@
 Reads:
   - --raw directory (default ~/.local/share/bluefin/raw/rentcast/) containing manifest.jsonl
     and stored HTTP 200 RentCast page files.
-  - --public (default data/layers/public.json) — the authoritative City of Palo Alto home list.
+  - --public (default: exported from data/bluefin.db) — the authoritative City of Palo Alto home list.
 
 Writes:
-  - --out-layer (default data/layers/rentcast.json) in the paid-layer shape { meta, facts }.
+  - --out-layer (default: imported into data/bluefin.db) in the paid-layer shape { meta, facts }.
   - --out-gap (default data/gap-report-rentcast.json) with coverage, unmatched reasons,
     per-field fill rates, conflicts against public values, listing match counts, and
     dropped enum counts (home ids and field names only — zero record text).
@@ -32,12 +32,15 @@ import math
 import os
 import re
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+
+import bluefin_db  # noqa: E402
 
 from layer_public import (  # noqa: E402
     POST_BUILD_ASSERT_PATTERNS,
@@ -1487,7 +1490,7 @@ def build_rentcast_layer(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Build Palo Alto Layer 2 (RentCast) from external raw archive and data/layers/public.json."
+        description="Build Palo Alto Layer 2 (RentCast) from external raw archive and data/bluefin.db (or explicit JSON paths)."
     )
     parser.add_argument(
         "--raw",
@@ -1495,14 +1498,19 @@ def main(argv: list[str] | None = None) -> int:
         help=f"External raw RentCast directory (default: {DEFAULT_RAW_DIR})",
     )
     parser.add_argument(
+        "--db",
+        default=str(bluefin_db.DEFAULT_DB),
+        help=f"SQLite database for default layer I/O (default: {bluefin_db.DEFAULT_DB})",
+    )
+    parser.add_argument(
         "--public",
-        default=str(DEFAULT_PUBLIC_LAYER),
-        help=f"Input Layer 1 public JSON (default: {DEFAULT_PUBLIC_LAYER})",
+        default=None,
+        help="Optional explicit input Layer 1 public JSON (if omitted, exported from --db).",
     )
     parser.add_argument(
         "--out-layer",
-        default=str(DEFAULT_OUT_LAYER),
-        help=f"Output Layer 2 JSON (default: {DEFAULT_OUT_LAYER})",
+        default=None,
+        help="Optional explicit output Layer 2 JSON (if omitted, imported into --db).",
     )
     parser.add_argument(
         "--out-gap",
@@ -1511,15 +1519,47 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    layer, gap = build_rentcast_layer(
-        raw_dir=Path(args.raw).expanduser().resolve(),
-        public_path=Path(args.public).expanduser().resolve(),
-        out_layer_path=Path(args.out_layer).expanduser().resolve(),
-        out_gap_path=Path(args.out_gap).expanduser().resolve(),
-    )
+    raw_dir = Path(args.raw).expanduser().resolve()
+    out_gap_path = Path(args.out_gap).expanduser().resolve()
+    db_path = Path(args.db).expanduser().resolve()
+
+    if args.public is not None and args.out_layer is not None:
+        layer, gap = build_rentcast_layer(
+            raw_dir=raw_dir,
+            public_path=Path(args.public).expanduser().resolve(),
+            out_layer_path=Path(args.out_layer).expanduser().resolve(),
+            out_gap_path=out_gap_path,
+        )
+        dest_label = str(args.out_layer)
+    else:
+        with tempfile.TemporaryDirectory(prefix="bluefin-rentcast-") as tmp_dir:
+            tmp = Path(tmp_dir)
+            if args.public is None:
+                public_path = tmp / "public.json"
+                bluefin_db.export_layer(db_path, "public", public_path)
+            else:
+                public_path = Path(args.public).expanduser().resolve()
+
+            if args.out_layer is None:
+                out_layer_path = tmp / "rentcast.json"
+            else:
+                out_layer_path = Path(args.out_layer).expanduser().resolve()
+
+            layer, gap = build_rentcast_layer(
+                raw_dir=raw_dir,
+                public_path=public_path,
+                out_layer_path=out_layer_path,
+                out_gap_path=out_gap_path,
+            )
+            if args.out_layer is None:
+                bluefin_db.import_layer(db_path, "rentcast", out_layer_path)
+                dest_label = f"{db_path} (layer 'rentcast')"
+            else:
+                dest_label = str(args.out_layer)
+
     t = gap["totals"]
     print(
-        f"Built {args.out_layer}: {t['homesWithPropertyRecord']}/{t['publicHomes']} homes "
+        f"Built {dest_label}: {t['homesWithPropertyRecord']}/{t['publicHomes']} homes "
         f"matched a property record, {gap['listings']['matched']} listings matched, "
         f"conflicts(lotSqft={gap['conflictsWithPublic']['lotSqft']['conflicts']}, "
         f"yearBuilt={gap['conflictsWithPublic']['yearBuilt']['conflicts']})."
