@@ -6,11 +6,13 @@ I kept it to one city on purpose. The brief asks for homes that fit any criteria
 
 ## Try it in ChatGPT
 
-You need the private server URL I sent you. It ends in `/mcp`.
+**The hosted demo is offline.** I took the server down in December 2026, so any URL I sent you no longer works.
+
+To try Bluefin, [build the data](#run-it-locally) and [host your own copy](#host-it). ChatGPT needs a public HTTPS address, so it can't reach a server running only on your computer. Then:
 
 1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins) on the web.
 2. Press **+**, then **Add custom MCP server**.
-3. Name it Bluefin, paste the URL and choose **No authentication**.
+3. Name it Bluefin, paste your server's `/mcp` URL and choose **No authentication**.
 4. Create the plugin and install it.
 5. Start a chat and type `@Bluefin`.
 
@@ -116,14 +118,14 @@ npm start
 
 The MCP endpoint is `http://127.0.0.1:8787/mcp`. There is no web page.
 
-This repository has the code and no home data. The hosted server has all of it. To run your own copy, build the city layer first. It is free and needs no key:
+This repository has the code and no home data. To run your own copy, build the city layer first. It is free and needs no key:
 
 ```sh
 python3 scripts/public_fetch.py
 python3 scripts/layer_public.py
 ```
 
-That writes `data/bluefin.db`, and the server runs on it. The RentCast and Zillow layers need paid keys. The [data guide](docs/data.md) covers them.
+That writes `data/bluefin.db`, and the server runs on it. It has no bedrooms, living area, sale prices or listings. Those come from the RentCast and Zillow layers, which need paid keys. The [data guide](docs/data.md) covers them.
 
 ## Host it
 
