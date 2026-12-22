@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -530,16 +531,19 @@ class F4RawDirGuardTests(unittest.TestCase):
         link = self.tmp / "link-into-project"
         link.symlink_to(zf.PROJECT_ROOT / "data")
 
+        name = zf.PROJECT_ROOT.name
         refused_paths = [
             Path(proj),
             Path(proj) / "data" / "raw",
-            Path(proj.replace("hiringcafe", "HiringCafe")) / "data",
-            Path(proj.replace("hiringcafe", "HIRINGCAFE")) / "data" / "rawz",
-            Path(proj.replace("/Users/", "/users/")) / "data" / "rawz",
             link,
             link / "rawz",
-            Path.home() / ".local" / ".." / "code" / "hiringcafe" / "data" / "raw",
+            zf.PROJECT_ROOT.parent / "elsewhere" / ".." / name / "data" / "raw",
         ]
+        # A different-case spelling reaches the project only on a case-insensitive
+        # filesystem (the macOS default), so those cases apply only there.
+        for variant in (Path(proj.upper()), Path(proj.swapcase())):
+            if str(variant) != proj and variant.exists() and os.path.samefile(variant, zf.PROJECT_ROOT):
+                refused_paths += [variant / "data", variant / "data" / "rawz"]
         for p in refused_paths:
             with self.subTest(path=str(p)):
                 with self.assertRaises(ValueError):
